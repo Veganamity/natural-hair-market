@@ -1,4 +1,5 @@
 import { useLanguage } from '../contexts/LanguageContext';
+import { openCookiePreferences } from '../consent/consentManager';
 
 interface AppFooterProps {
   onNavigate: (view: string) => void;
@@ -84,6 +85,14 @@ export function AppFooter({ onNavigate }: AppFooterProps) {
         <p className="text-xs text-gray-500 text-center">
           {t('footer.copyright')}
         </p>
+        <div className="text-center mt-3">
+          <button
+            onClick={openCookiePreferences}
+            className="text-emerald-400 hover:text-emerald-300 text-sm underline transition-colors"
+          >
+            {t('footer.manageCookies')}
+          </button>
+        </div>
       </div>
     </footer>
   );

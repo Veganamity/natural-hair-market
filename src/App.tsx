@@ -15,6 +15,8 @@ import { OffersView } from './components/Offers/OffersView';
 import { TransactionsView } from './components/Transactions/TransactionsView';
 import { OrderManagement } from './components/Orders/OrderManagement';
 import { PrivacyPolicy } from './components/Legal/PrivacyPolicy';
+import { CookiePolicy } from './components/Legal/CookiePolicy';
+import { CookieBanner } from './components/CookieBanner';
 import { TermsOfService } from './components/Legal/TermsOfService';
 import { SalesTerms } from './components/Legal/SalesTerms';
 import { RefundPolicy } from './components/Legal/RefundPolicy';
@@ -60,6 +62,7 @@ const PATH_TO_VIEW: Record<string, string> = {
   '/orders': 'orders',
   '/cart': 'cart',
   '/privacy': 'privacy',
+  '/politique-cookies': 'cookie-policy',
   '/terms': 'terms',
   '/mentions-legales': 'terms',
   '/sales': 'sales',
@@ -97,6 +100,7 @@ const VIEW_TO_PATH: Record<string, string> = {
   orders: '/orders',
   cart: '/cart',
   privacy: '/privacy',
+  'cookie-policy': '/politique-cookies',
   terms: '/terms',
   sales: '/sales',
   refund: '/refund',
@@ -122,7 +126,7 @@ const VIEW_TO_PATH: Record<string, string> = {
 
 type ViewName =
   | 'landing' | 'marketplace' | 'profile' | 'favorites' | 'offers'
-  | 'transactions' | 'orders' | 'cart' | 'privacy' | 'terms' | 'sales'
+  | 'transactions' | 'orders' | 'cart' | 'privacy' | 'terms' | 'sales' | 'cookie-policy'
   | 'refund' | 'safety' | 'seller-rules' | 'sell-my-hair' | 'buyer-rules' | 'faq' | 'about'
   | 'guide-coupe'
   | 'admin-salons' | 'admin-listings' | 'admin-buybacks' | 'admin-disputes' | 'admin-offers' | 'admin-orders' | 'salon-certifie' | 'seller-store'
@@ -372,7 +376,9 @@ function AppContent() {
           setCurrentView('auth' as ViewName);
         }}
         onNavigate={(view) => navigateToView(view)}
-      />;
+      >
+        <CookieBanner />
+      </LandingPage>;
     }
 
     if (currentView === 'listing-page' && listingPageId) {
@@ -399,6 +405,7 @@ function AppContent() {
             onLoginClick={() => { setAuthMode('signup'); navigateToView('profile'); }}
           />
           <AppFooter onNavigate={(view) => navigateToView(view as ViewName)} />
+          <CookieBanner />
         </div>
       );
     }
@@ -406,7 +413,7 @@ function AppContent() {
     const PUBLIC_VIEWS = new Set([
       'privacy', 'terms', 'sales', 'refund', 'safety', 'seller-rules',
       'sell-my-hair', 'buyer-rules', 'faq', 'about', 'guide-coupe', 'partners',
-      'buy-european-hair',
+      'buy-european-hair', 'cookie-policy',
     ]);
     if (PUBLIC_VIEWS.has(currentView)) {
       return (
@@ -431,6 +438,7 @@ function AppContent() {
           </nav>
           <main className="max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 py-4 sm:py-8">
             {currentView === 'privacy' && <PrivacyPolicy />}
+            {currentView === 'cookie-policy' && <CookiePolicy onNavigate={(view) => navigateToView(view as ViewName)} />}
             {currentView === 'terms' && <TermsOfService />}
             {currentView === 'sales' && <SalesTerms />}
             {currentView === 'refund' && <RefundPolicy />}
@@ -450,6 +458,7 @@ function AppContent() {
             )}
           </main>
           <AppFooter onNavigate={(view) => navigateToView(view as ViewName)} />
+          <CookieBanner />
         </div>
       );
     }
@@ -516,6 +525,7 @@ function AppContent() {
               navigateToView('profile');
             }} isGuest={true} />
           </main>
+          <CookieBanner />
         </div>
       );
     }
@@ -915,6 +925,7 @@ function AppContent() {
         )}
         {currentView === 'salon-certifie' && <SalonCertificationForm />}
         {currentView === 'privacy' && <PrivacyPolicy />}
+        {currentView === 'cookie-policy' && <CookiePolicy onNavigate={(view) => navigateToView(view as ViewName)} />}
         {currentView === 'terms' && <TermsOfService />}
         {currentView === 'sales' && <SalesTerms />}
         {currentView === 'refund' && <RefundPolicy />}
@@ -953,6 +964,7 @@ function AppContent() {
       )}
 
       <AppFooter onNavigate={(view) => navigateToView(view as ViewName)} />
+      <CookieBanner />
     </div>
   );
 }

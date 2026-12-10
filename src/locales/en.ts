@@ -336,6 +336,7 @@ export const en = {
     "aboutUs": "About Us",
     "termsOfService": "Terms of Service",
     "privacyPolicy": "Privacy Policy",
+    "manageCookies": "Manage my cookies",
     "salesTerms": "Sales Terms",
     "refundPolicy": "Refund Policy",
     "sellerRules": "Seller Rules",

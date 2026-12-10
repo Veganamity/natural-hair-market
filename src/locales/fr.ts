@@ -352,6 +352,7 @@ export const fr = {
     tagline: 'La première marketplace française dédiée aux cheveux naturels & colorés humains',
     email: 'Email',
     phone: 'Téléphone',
+    manageCookies: 'Gérer mes cookies',
     copyright: '© 2025 Natural Hair Market — Tous droits réservés.',
   },
   landing: {

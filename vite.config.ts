@@ -62,6 +62,11 @@ const STATIC_PAGES = [
     description: 'Politique de confidentialité et protection des données personnelles de Natural Hair Market.',
   },
   {
+    path: '/politique-cookies',
+    title: 'Politique de gestion des cookies | Natural Hair Market',
+    description: 'Politique de gestion des cookies et consentement RGPD sur Natural Hair Market : finalités, fournisseurs et durées de conservation.',
+  },
+  {
     path: '/terms',
     title: "Conditions d'utilisation | Natural Hair Market",
     description: "Conditions générales d'utilisation de la marketplace Natural Hair Market.",

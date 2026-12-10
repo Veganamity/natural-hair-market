@@ -1,5 +1,5 @@
 import { Euro, ShoppingBag, TrendingUp, CheckCircle, Sparkles, Users, Shield, ChevronDown, Scissors, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { Database } from '../../lib/database.types';
 import { ListingCard } from '../Listings/ListingCard';
@@ -14,9 +14,10 @@ interface LandingPageProps {
   onSell?: () => void;
   onLogin?: () => void;
   onNavigate?: (view: 'faq' | 'about' | 'terms' | 'sales' | 'refund' | 'safety' | 'seller-rules' | 'sell-my-hair' | 'buyer-rules' | 'privacy' | 'guide-coupe' | 'partners' | 'buy-european-hair') => void;
+  children?: ReactNode;
 }
 
-export function LandingPage({ onGetStarted, onSell, onLogin, onNavigate }: LandingPageProps) {
+export function LandingPage({ onGetStarted, onSell, onLogin, onNavigate, children }: LandingPageProps) {
   const { t } = useLanguage();
   const [featuredListings, setFeaturedListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
@@ -604,6 +605,7 @@ export function LandingPage({ onGetStarted, onSell, onLogin, onNavigate }: Landi
 
       {/* ─── FOOTER ─── */}
       <AppFooter onNavigate={(view) => onNavigate?.(view as any)} />
+      {children}
     </div>
   );
 }
