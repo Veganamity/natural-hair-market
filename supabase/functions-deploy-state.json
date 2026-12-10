@@ -97,6 +97,10 @@
       "hasChanged": false,
       "hash": "ccc7e13df66752dc721cc91a61ee442e6dfb850dd5d7fab98a7d867e053dfa4c"
     },
+    "notify-incomplete-sellers": {
+      "hasChanged": false,
+      "hash": "7d53a19cc3863c999aa0dc81b7191210803ae322a244286f8d4e5563ddc3a362"
+    },
     "notify-seller-offer": {
       "hasChanged": false,
       "hash": "8c4990df3f1e34b2e003c0c81204ddfaa9248f68c0efd88d0cd14119457d7dbd"
@@ -145,9 +149,9 @@
       "hasChanged": false,
       "hash": "034e5c67121043606411ac550b01f0aa3cbad439be7e6440e87be3e438e16884"
     },
-    "notify-incomplete-sellers": {
+    "send-batch-apology-email": {
       "hasChanged": false,
-      "hash": "7d53a19cc3863c999aa0dc81b7191210803ae322a244286f8d4e5563ddc3a362"
+      "hash": "d6fb0525dd7dbdd50bb1466d5dfceac23127a40e51f3e2755a075be6ebe65fd8"
     }
   }
 }
