@@ -144,6 +144,10 @@
     "sync-stripe-statuses": {
       "hasChanged": false,
       "hash": "034e5c67121043606411ac550b01f0aa3cbad439be7e6440e87be3e438e16884"
+    },
+    "notify-incomplete-sellers": {
+      "hasChanged": false,
+      "hash": "7d53a19cc3863c999aa0dc81b7191210803ae322a244286f8d4e5563ddc3a362"
     }
   }
 }
