@@ -3,41 +3,41 @@
 ## Product intent & audience
 
 - NaturalHairMarket : marketplace de cheveux naturels mettant en relation acheteurs et vendeurs particuliers ou salons professionnels.
-- Couvre paiements marketplace (Stripe Connect), transferts aux vendeurs, commissions, génération de documents de transaction, envoi d'emails transactionnels via Resend (offres, rappels d'action).
-- Audit de conformité comptable et juridique française mené (constat, sans modification de code).
+- Couvre paiements marketplace (Stripe Connect), transferts aux vendeurs, commissions, génération de documents de transaction, emails transactionnels via Resend.
+- Frontend Vite/React/TypeScript/Tailwind (Bolt), backend Supabase, hébergement OVH (config Netlify).
 
 ## Brand personality & voice
 
-- Marque « NaturalHairMarket », communications factuelles et précises ; sujets juridiques/fiscaux formulés avec prudence.
+- Communications factuelles et précises ; sujets juridiques/fiscaux formulés avec prudence ; aucune déclaration de conformité RGPD sans vérification réelle.
 
 ## Visual design & UX direction
 
-- Factures imprimables/PDF : acheteur et vendeur côte à côte, marque en en-tête/pied ; noms et emails seulement.
-- Futures vues de facturation : type de document (vente, commission, avoir), statut (particulier/pro), infos légales, référence de transaction, lien paiement.
-- États explicites attendus : paiement en attente, capturé, transfert échoué, remboursement, avoir.
-- Statuts vendeur Stripe Connect : distinguer « vérification en cours » vs « action requise » (message « inscription incomple » + CTA de reprise, jamais de spinner éternel) ; accès « Gérer mes informations bancaires » vers dashboard Stripe.
-- Nouvelle vue admin « Suivi des commandes » (`/admin-orders`, bouton dans la section admin du profil) : liste chronologique des commandes, dossier dépliable par commande avec coordonnées acheteur/vendeur (email/téléphone cliquables, adresses), suivi colis (transporteur, tracking, SendCloud, dates expédition/livraison, adresse ou point relais), détail paiement (total, montant vendeur, commission, port, date de capture, refs Stripe), facture (référence, n° commande, dates clés). Recherche (nom, email, tracking, facture, paiement) + filtre par statut ; litiges ouverts encadrés en rouge avec motif affiché.
+- Bandeau cookies responsive à 3 boutons d'égale visibilité (Tout accepter / Tout refuser / Personnaliser), aucun choix présélectionné.
+- Centre de préférences à 4 catégories (nécessaires verrouillées, analytiques, marketing, personnalisation) affichant finalité, services, durées, état.
+- Lien permanent « Gérer mes cookies » dans le pied de page global (public et connecté, y compris accueil via ajout de `children` à LandingPage).
+- Factures imprimables/PDF : acheteur/vendeur côte à côte, marque en en-tête/pied, noms et emails seulement.
+- Vue admin « Suivi des commandes » (`/admin-orders`) : dépliables avec coordonnées cliquables, suivi colis (SendCloud), détail paiement Stripe, facture, recherche + filtre statut, litiges encadrés en rouge.
+- États explicites attendus partout : paiement en attente/capturé, transfert échoué, remboursement, avoir ; jamais de spinner éternel (ex. Stripe Connect `past_due` → CTA de reprise).
 
 ## Decisions, constraints & rationale
 
-- Numérotation de facture à la volée `FAC-AAAAMM-XXXXXXXX` (8 caractères de l'ID transaction), sans registre persistant — non conforme au droit français.
-- L'en-tête désigne NaturalHairMarket comme émetteur ; le vendeur n'est pas l'émetteur légal des factures de vente.
-- Profils Supabase riches (nom, email, téléphone, adresse, pays, SIRET, statut de salon) désormais exploités dans la vue admin de suivi.
-- Pas de parcours distinct particulier/pro ; `is_certified_salon` ne change pas le modèle de facturation.
-- Commission 10 % via Stripe Connect (`application_fee_amount`, `transfer_data.destination`) ; pas de facture de commission séparée pour le vendeur.
-- Webhooks couvrent transferts et paiements ; suivi des remboursements incomplet, pas d'avoir généré. Frais Stripe réels non récupérés, pas de réconciliation automatisée.
-- Archivage légal, inaltérabilité, piste d'audit, facturation électronique/e-reporting non implémentés.
-- Toute évolution doit préserver la séparation entre facture de vente du vendeur pro, facture de commission marketplace et documents des ventes entre particuliers.
-- Correction Stripe Connect déployée : gestion de `past_due`/`disabled_reason` (message + bouton de reprise) au lieu d'un spinner.
-- Sync Stripe → base : 48 comptes vérifiés (21 actifs, 26 en attente d'action vendeur, 1 compte illisible — clé d'accès étrangère). Campagne d'emails de rappel envoyée (26 emails, Resend + resync Stripe) ; délivrabilité à surveiller côté domaine d'envoi.
-- Priorités déduites : registre de numérotation persistant, factures de commission, coordonnées légales, TVA, avoirs, archivage, e-reporting, réconciliation Stripe.
+- Système de consentement cookies RGPD/CNIL installé : gestionnaire centralisé, chargement des traceurs conditionné au consentement, choix datés + version de politique, validité 6 mois (182 j), re-bandeau sur expiration ou montée de version.
+- Audit cookies : seuls traceurs = Supabase `sb-*` (localStorage, session, exempt), `cart` (panier, exempt), `language` (préférence interne, exempt), script Google Ads `gtag.js` (AW-18126225757, marketing — était chargé sans consentement, désormais bloqué derrière la catégorie marketing, désactivation explicite au refus), widget SendCloud (point relais, exempt car action utilisateur).
+- Pas d'outil analytics présent ; catégorie analytique créée pour l'avenir. Aucun pixel Meta/TikTok/Hotjar.
+- Page publique `/politique-cookies` créée (fournisseurs et durées réels uniquement), ajoutée au pré-rendu SEO et au sitemap.
+- Numérotation de facture à la volée `FAC-AAAAMM-XXXXXXXX` — non conforme au droit français ; NaturalHairMarket désigné émetteur, vendeur non émetteur légal.
+- Commission 10 % via Stripe Connect ; pas de facture de commission séparée ; pas de parcours distinct particulier/pro.
+- Suivi Stripe : 48 comptes vérifiés (21 actifs, 26 en attente d'action, 1 clé étrangère illisible) ; campagne de rappel Resend envoyée, délivrabilité à surveiller.
+- Priorités connues restantes : registre de numérotation persistant, factures de commission, coordonnées légales, TVA, avoirs, archivage, e-reporting, réconciliation Stripe.
+- Transferts hors EEE identifiés : Google et Stripe (USA, clauses contractuelles types à documenter) ; Supabase/SendCloud en Europe (région à confirmer).
 
 ## Open questions & assumptions
 
-- Rôle juridique exact de NaturalHairMarket (mandataire, intermédiaire, revendeur ?) : conditionne l'émetteur légal et la TVA.
-- Quels vendeurs sont réellement professionnels, fiabilité fiscale de `is_certified_salon`.
-- Règles de commission, livraison, remboursement partiel, annulation à documenter (bases comptables, avoirs).
-- Conservation, stockage immuable et accès aux factures existantes à préciser.
-- Calendrier de la réforme de facturation électronique française à valider avec un expert-comptable.
-- Suivi post-campagne email : vérifier la complétion des exigences Stripe des 26 vendeurs, resynchroniser, aider le vendeur au compte à clé étrangère, surveiller le spam Resend.
-- Vue admin de suivi des commandes récemment créée : vérifier son usage en conditions réelles (litiges, recherche) et son adéquation au traitement des problèmes.
+- Rôle juridique exact de NaturalHairMarket (mandataire, intermédiaire, revendeur ?) : conditionne émetteur légal et TVA.
+- Fiabilité fiscale de `is_certified_salon` ; règles de commission, livraison, remboursement partiel, annulation à documenter.
+- Conservation/inaltérabilité des factures ; calendrier facturation électronique française à valider avec un expert-comptable.
+- Registre des traitements et mentions légales RGPD à compléter ; conformité finale à valider par un juriste.
+- Suivi campagne Stripe : complétion des 26 vendeurs, aide au compte à clé étrangère, surveillance spam Resend.
+- Vérifier le bandeau/centre de préférences en conditions réelles (clics, mobile Android, parcours de paiement Stripe, déconnexion/reconnexion) — non testés en navigateur ; durée exacte de la clé `language` à confirmer dans le code.
+- Trois erreurs de typage préexistantes (OfferAdmin, OrderAdmin, SellMyHair) hors périmètre cookies.
+- Confirmer la région Supabase dans la console pour l'annonce des transferts de données.
