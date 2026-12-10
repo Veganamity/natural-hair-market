@@ -960,6 +960,13 @@ export function ProfileView({ onNavigate }: ProfileViewProps = {}) {
                 <Tag className="w-5 h-5" />
                 {t('profile.offerManagement')}
               </button>
+              <button
+                onClick={() => onNavigate?.('admin-orders')}
+                className="px-6 py-3 bg-teal-600 text-white rounded-lg font-semibold hover:bg-teal-700 transition-colors flex items-center gap-2"
+              >
+                <Package className="w-5 h-5" />
+                Suivi des commandes
+              </button>
             </div>
           </div>
         </div>
