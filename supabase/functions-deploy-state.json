@@ -27,7 +27,7 @@
     },
     "check-stripe-account-status": {
       "hasChanged": false,
-      "hash": "17f5db84be56648fb0b8cf84aa377e3b189f3e1026de2e718d4c5b01014c48bf"
+      "hash": "24b00af5b2086d5e0a292cdd639c8ae2f1a014f2983e91c34a204704314201c6"
     },
     "confirm-payment": {
       "hasChanged": false,
@@ -135,7 +135,7 @@
     },
     "stripe-webhook": {
       "hasChanged": false,
-      "hash": "17b2d4d3972f27c2c9cb5619a9fceac4b846a2a81483733c662c1d5c07c94a53"
+      "hash": "280c35821a67cd850770d0b51a684dab1128c0092b7d962ec197c774b11177b1"
     },
     "submit-salon-verification": {
       "hasChanged": false,

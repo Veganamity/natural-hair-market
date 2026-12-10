@@ -85,19 +85,23 @@ Deno.serve(async (req: Request) => {
     const chargesEnabled = account.charges_enabled ?? false;
     const payoutsEnabled = account.payouts_enabled ?? false;
     const requirements = account.requirements?.currently_due ?? [];
+    const pastDue = account.requirements?.past_due ?? [];
     const pendingRequirements = account.requirements?.pending_verification ?? [];
     const eventuallyDue = account.requirements?.eventually_due ?? [];
+    const disabledReason = account.requirements?.disabled_reason;
 
     let newStatus: string;
     if (chargesEnabled && payoutsEnabled) {
       newStatus = "active";
-    } else if (requirements.length > 0) {
+    } else if (requirements.length > 0 || pastDue.length > 0 || disabledReason === "rejected" || disabledReason === "under_review") {
+      // past_due = user missed a Stripe deadline and must provide info again
+      // rejected/under_review also need explicit user action
       newStatus = "incomplete";
     } else {
       newStatus = "pending";
     }
 
-    const onboardingSubmitted = requirements.length === 0;
+    const onboardingSubmitted = requirements.length === 0 && pastDue.length === 0;
     const onboardingCompleted = chargesEnabled && payoutsEnabled;
 
     if (
