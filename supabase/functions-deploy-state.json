@@ -140,6 +140,10 @@
     "submit-salon-verification": {
       "hasChanged": false,
       "hash": "69711bd70eded1d0307ee31e24eb66fb463ac4e319bfff7cda90b57562694922"
+    },
+    "sync-stripe-statuses": {
+      "hasChanged": false,
+      "hash": "034e5c67121043606411ac550b01f0aa3cbad439be7e6440e87be3e438e16884"
     }
   }
 }
