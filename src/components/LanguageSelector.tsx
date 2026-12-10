@@ -13,6 +13,7 @@ const languages = [
 export function LanguageSelector() {
   const { language, setLanguage } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const [dropAlign, setDropAlign] = useState<'left' | 'right'>('right');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const currentLanguage = languages.find(lang => lang.code === language) || languages[0];
@@ -28,6 +29,14 @@ export function LanguageSelector() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const toggleOpen = () => {
+    if (!isOpen && dropdownRef.current) {
+      const rect = dropdownRef.current.getBoundingClientRect();
+      setDropAlign(rect.left < 208 ? 'left' : 'right');
+    }
+    setIsOpen(!isOpen);
+  };
+
   const handleLanguageChange = (lang: Language) => {
     setLanguage(lang);
     setIsOpen(false);
@@ -36,7 +45,7 @@ export function LanguageSelector() {
   return (
     <div className="relative" ref={dropdownRef}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={toggleOpen}
         className="flex items-center gap-1 p-1.5 sm:gap-2 sm:px-3 sm:py-2 rounded-lg hover:bg-gray-100 transition-colors"
         aria-label="Change language"
       >
@@ -48,7 +57,7 @@ export function LanguageSelector() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50">
+        <div className={`absolute ${dropAlign === 'left' ? 'left-0' : 'right-0'} mt-2 w-48 max-w-[calc(100vw-1rem)] bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50`}>
           {languages.map((lang) => (
             <button
               key={lang.code}
