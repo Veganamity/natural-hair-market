@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { Database } from '../../lib/database.types';
-import { Check, X, Tag, Eye, CreditCard } from 'lucide-react';
+import { Check, X, Tag, Eye, CreditCard, ArrowLeftRight } from 'lucide-react';
 import { ListingDetails } from '../Listings/ListingDetails';
 import { PaymentModal } from '../Payment/PaymentModal';
 
@@ -27,6 +27,10 @@ export function OffersView() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedOfferForPayment, setSelectedOfferForPayment] = useState<OfferWithDetails | null>(null);
+  const [counterOfferId, setCounterOfferId] = useState<string | null>(null);
+  const [counterAmount, setCounterAmount] = useState('');
+  const [counterMessage, setCounterMessage] = useState('');
+  const [counterLoading, setCounterLoading] = useState(false);
 
   useEffect(() => {
     fetchOffers();
@@ -128,9 +132,19 @@ export function OffersView() {
   const markSentOffersAsRead = async () => {
     if (!user || sentOffers.length === 0) return;
 
+    const unreadCounterIds = sentOffers
+      .filter((offer) => offer.status === 'countered' && !(offer as any).buyer_counter_read)
+      .map((offer) => offer.id);
+
     const unreadOfferIds = sentOffers
-      .filter(offer => !(offer as any).buyer_read_status)
-      .map(offer => offer.id);
+      .filter((offer) => offer.status !== 'countered' && !(offer as any).buyer_read_status)
+      .map((offer) => offer.id);
+
+    if (unreadCounterIds.length > 0) {
+      for (const id of unreadCounterIds) {
+        await (supabase.rpc as any)('mark_counter_offer_read', { p_offer_id: id });
+      }
+    }
 
     if (unreadOfferIds.length > 0) {
       await supabase
@@ -140,7 +154,7 @@ export function OffersView() {
     }
   };
 
-  const sendBuyerOfferNotification = async (offerId: string, status: 'accepted' | 'rejected') => {
+  const sendBuyerOfferNotification = async (offerId: string, status: 'accepted' | 'rejected' | 'countered') => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
@@ -194,6 +208,60 @@ export function OffersView() {
     }
   };
 
+  const handleCounterOffer = async (offerId: string) => {
+    const amount = parseFloat(counterAmount.replace(',', '.'));
+    if (!amount || amount <= 0) {
+      alert(t('offers.counterInvalidAmount'));
+      return;
+    }
+    setCounterLoading(true);
+    try {
+      const { error } = await supabase
+        .from('offers')
+        .update({
+          status: 'countered',
+          counter_amount: amount,
+          counter_message: counterMessage.trim() || null,
+          countered_at: new Date().toISOString(),
+          buyer_counter_read: false,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', offerId)
+        .eq('status', 'pending');
+
+      if (error) throw error;
+
+      sendBuyerOfferNotification(offerId, 'countered');
+      alert(t('offers.counterSent'));
+      setCounterOfferId(null);
+      setCounterAmount('');
+      setCounterMessage('');
+      fetchOffers();
+    } catch (err: any) {
+      alert(`${t('offers.counterError')} ${err.message || ''}`);
+    } finally {
+      setCounterLoading(false);
+    }
+  };
+
+  const handleRespondToCounter = async (offerId: string, accept: boolean) => {
+    setCounterLoading(true);
+    try {
+      const { data, error } = await (supabase.rpc as any)('respond_to_counter_offer', {
+        p_offer_id: offerId,
+        p_accept: accept,
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error('unexpected response');
+      alert(accept ? t('offers.counterAccepted') : t('offers.counterDeclined'));
+      fetchOffers();
+    } catch (err: any) {
+      alert(`${t('offers.counterError')} ${err.message || ''}`);
+    } finally {
+      setCounterLoading(false);
+    }
+  };
+
   const handleWithdrawOffer = async (offerId: string) => {
     const { error } = await supabase
       .from('offers')
@@ -243,6 +311,7 @@ export function OffersView() {
       accepted: 'bg-green-100 text-green-800',
       rejected: 'bg-red-100 text-red-800',
       withdrawn: 'bg-gray-100 text-gray-800',
+      countered: 'bg-orange-100 text-orange-800',
     };
 
     const labels = {
@@ -250,6 +319,7 @@ export function OffersView() {
       accepted: t('offers.accepted'),
       rejected: t('offers.rejected'),
       withdrawn: t('offers.withdrawn'),
+      countered: t('offers.countered'),
     };
 
     return (
@@ -359,6 +429,17 @@ export function OffersView() {
                         {t('offers.accept')}
                       </button>
                       <button
+                        onClick={() => {
+                          setCounterOfferId(counterOfferId === offer.id ? null : offer.id);
+                          setCounterAmount('');
+                          setCounterMessage('');
+                        }}
+                        className="px-4 py-2 bg-teal-600 text-white rounded-lg font-semibold hover:bg-teal-700 transition-colors flex items-center gap-2"
+                      >
+                        <ArrowLeftRight className="w-4 h-4" />
+                        {t('offers.counterButton')}
+                      </button>
+                      <button
                         onClick={() => handleRejectOffer(offer.id)}
                         className="px-4 py-2 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition-colors flex items-center gap-2"
                       >
@@ -367,15 +448,67 @@ export function OffersView() {
                       </button>
                     </div>
                   )}
+                  {offer.status === 'countered' && (
+                    <p className="text-sm text-orange-700 bg-orange-50 border border-orange-200 rounded-lg px-3 py-2">
+                      {t('offers.counterWaitingBuyer')}
+                    </p>
+                  )}
                 </div>
               </div>
+              {offer.status === 'pending' && counterOfferId === offer.id && (
+                <div className="mt-4 bg-teal-50 border border-teal-200 rounded-lg p-4 space-y-3">
+                  <p className="text-sm font-semibold text-teal-800">
+                    {t('offers.counterFormTitle')} {offer.listing.price}€
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="flex-1">
+                      <label className="block text-xs font-medium text-teal-800 mb-1">{t('offers.counterPriceLabel')}</label>
+                      <input
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        value={counterAmount}
+                        onChange={(e) => setCounterAmount(e.target.value)}
+                        className="w-full px-3 py-2 border border-teal-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        placeholder={t('offers.counterPricePlaceholder')}
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <label className="block text-xs font-medium text-teal-800 mb-1">{t('offers.counterMessageLabel')}</label>
+                      <input
+                        type="text"
+                        maxLength={300}
+                        value={counterMessage}
+                        onChange={(e) => setCounterMessage(e.target.value)}
+                        className="w-full px-3 py-2 border border-teal-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        placeholder={t('offers.counterMessagePlaceholder')}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleCounterOffer(offer.id)}
+                      disabled={counterLoading}
+                      className="px-4 py-2 bg-teal-600 text-white rounded-lg font-semibold hover:bg-teal-700 transition-colors disabled:opacity-50"
+                    >
+                      {counterLoading ? t('offers.sending') : t('offers.counterSubmit')}
+                    </button>
+                    <button
+                      onClick={() => setCounterOfferId(null)}
+                      className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 transition-colors"
+                    >
+                      {t('common.cancel')}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
 
         {activeTab === 'sent' &&
           sentOffers.map((offer) => (
             <div key={offer.id} className="bg-white rounded-xl shadow-md p-6 relative">
-              {!(offer as any).buyer_read_status && (offer.status === 'accepted' || offer.status === 'rejected') && (
+              {(offer.status === 'countered' ? !(offer as any).buyer_counter_read : !(offer as any).buyer_read_status) && (
                 <div className="absolute top-4 right-4">
                   <div className="relative">
                     <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
@@ -402,11 +535,29 @@ export function OffersView() {
                       <span className="text-sm text-gray-600">{t('offers.askedPrice')}</span>
                       <span className="ml-2 font-semibold text-gray-800">{offer.listing.price}€</span>
                     </div>
-                    <div>
-                      <span className="text-sm text-gray-600">{t('offers.yourOffer')}</span>
-                      <span className="ml-2 font-bold text-teal-600 text-lg">{offer.amount}€</span>
-                    </div>
+                    {offer.status === 'countered' && offer.counter_amount != null ? (
+                      <>
+                        <div>
+                          <span className="text-sm text-gray-600">{t('offers.yourOffer')}</span>
+                          <span className="ml-2 font-semibold text-gray-500 line-through">{offer.amount}€</span>
+                        </div>
+                        <div>
+                          <span className="text-sm text-gray-600">{t('offers.counterProposedPrice')}</span>
+                          <span className="ml-2 font-bold text-orange-600 text-lg">{offer.counter_amount}€</span>
+                        </div>
+                      </>
+                    ) : (
+                      <div>
+                        <span className="text-sm text-gray-600">{t('offers.yourOffer')}</span>
+                        <span className="ml-2 font-bold text-teal-600 text-lg">{offer.amount}€</span>
+                      </div>
+                    )}
                   </div>
+                  {offer.status === 'countered' && offer.counter_message && (
+                    <p className="text-sm text-orange-800 bg-orange-50 border border-orange-200 p-3 rounded-lg">
+                      {offer.counter_message}
+                    </p>
+                  )}
                   {offer.message && (
                     <p className="text-sm text-gray-600 italic bg-gray-50 p-3 rounded-lg">
                       "{offer.message}"
@@ -421,6 +572,26 @@ export function OffersView() {
                     >
                       {t('offers.withdraw')}
                     </button>
+                  )}
+                  {offer.status === 'countered' && (
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleRespondToCounter(offer.id, true)}
+                        disabled={counterLoading}
+                        className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors flex items-center gap-2 disabled:opacity-50"
+                      >
+                        <Check className="w-4 h-4" />
+                        {t('offers.counterAcceptButton')}
+                      </button>
+                      <button
+                        onClick={() => handleRespondToCounter(offer.id, false)}
+                        disabled={counterLoading}
+                        className="px-4 py-2 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition-colors flex items-center gap-2 disabled:opacity-50"
+                      >
+                        <X className="w-4 h-4" />
+                        {t('offers.counterDeclineButton')}
+                      </button>
+                    </div>
                   )}
                   {offer.status === 'accepted' && (
                     <button

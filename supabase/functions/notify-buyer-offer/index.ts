@@ -18,7 +18,7 @@ Deno.serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const { offer_id, status }: { offer_id: string; status: "accepted" | "rejected" } =
+    const { offer_id, status }: { offer_id: string; status: "accepted" | "rejected" | "countered" } =
       await req.json();
 
     if (!offer_id || !status) {
@@ -31,7 +31,7 @@ Deno.serve(async (req: Request) => {
     const { data: offer, error: offerError } = await supabase
       .from("offers")
       .select(`
-        id, amount, buyer_id, listing:listings(title, price)
+        id, amount, buyer_id, counter_amount, counter_message, listing:listings(title, price)
       `)
       .eq("id", offer_id)
       .maybeSingle();
@@ -72,12 +72,21 @@ Deno.serve(async (req: Request) => {
     const frontendUrl = Deno.env.get("FRONTEND_URL") || "https://naturalhairmarket.com";
 
     const isAccepted = status === "accepted";
+    const isCountered = status === "countered";
+    const counter = offer as any;
+    const counterStr = counter?.counter_amount != null ? `${Number(counter.counter_amount).toFixed(2)} €` : "";
 
-    const subject = isAccepted
+    const subject = isCountered
+      ? `Contre-offre du vendeur — ${listingTitle}`
+      : isAccepted
       ? `Votre offre a été acceptée — ${listingTitle}`
       : `Votre offre n'a pas été retenue — ${listingTitle}`;
 
-    const actionText = isAccepted
+    const actionText = isCountered
+      ? `<p style="color:#374151;line-height:1.6;">
+            Le vendeur a fait une <strong style="color:#0f766e;">contre-offre à ${counterStr}</strong> pour l'annonce suivante. Votre offre initiale de ${offerStr} reste valable : si vous ne souhaitez pas accepter, vous n'avez rien à faire.
+         </p>${counter?.counter_message ? `<p style="color:#374151;line-height:1.6;font-style:italic;background:#f0fdf4;border-radius:8px;padding:12px;">« ${counter.counter_message} »</p>` : ""}`
+      : isAccepted
       ? `<p style="color:#374151;line-height:1.6;">
             Bonne nouvelle ! Le vendeur a <strong style="color:#059669;">accepté votre offre</strong> de ${offerStr} pour l'annonce suivante.
          </p>`
@@ -85,7 +94,17 @@ Deno.serve(async (req: Request) => {
             Le vendeur n'a pas retenu votre offre de ${offerStr} pour l'annonce suivante.
          </p>`;
 
-    const ctaBlock = isAccepted
+    const ctaBlock = isCountered
+      ? `<div style="text-align:center;margin:32px 0;">
+            <a href="${frontendUrl}/offers" target="_blank"
+               style="display:inline-block;background:#0f766e;color:#fff;font-weight:700;padding:14px 32px;border-radius:10px;text-decoration:none;font-size:16px;">
+              Voir la contre-offre
+            </a>
+         </div>
+         <p style="color:#374151;line-height:1.6;">
+            Dans « Mes Offres », vous pouvez <strong>accepter le prix proposé</strong> (et payer à ce prix) ou le refuser pour garder votre offre initiale.
+         </p>`
+      : isAccepted
       ? `<div style="text-align:center;margin:32px 0;">
             <a href="${frontendUrl}/profile" target="_blank"
                style="display:inline-block;background:#059669;color:#fff;font-weight:700;padding:14px 32px;border-radius:10px;text-decoration:none;font-size:16px;">
@@ -122,9 +141,14 @@ Deno.serve(async (req: Request) => {
                 <p style="margin:0;font-size:20px;font-weight:900;color:#6b7280;">${priceStr}</p>
               </div>
               <div>
-                <p style="margin:0 0 4px;font-size:13px;color:#6b7280;">Votre offre</p>
+                <p style="margin:0 0 4px;font-size:13px;color:#6b7280;">${isCountered ? "Votre offre initiale" : "Votre offre"}</p>
                 <p style="margin:0;font-size:20px;font-weight:900;color:#059669;">${offerStr}</p>
               </div>
+              ${isCountered ? `
+              <div>
+                <p style="margin:0 0 4px;font-size:13px;color:#6b7280;">Contre-offre du vendeur</p>
+                <p style="margin:0;font-size:20px;font-weight:900;color:#0f766e;">${counterStr}</p>
+              </div>` : ""}
             </div>
           </div>
           ${ctaBlock}

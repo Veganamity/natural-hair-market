@@ -148,6 +148,10 @@ export interface Database {
           created_at: string
           updated_at: string
           buyer_read_status: boolean
+          counter_amount: number | null
+          counter_message: string | null
+          countered_at: string | null
+          buyer_counter_read: boolean
         }
         Insert: {
           id?: string
@@ -159,6 +163,10 @@ export interface Database {
           created_at?: string
           updated_at?: string
           buyer_read_status?: boolean
+          counter_amount?: number | null
+          counter_message?: string | null
+          countered_at?: string | null
+          buyer_counter_read?: boolean
         }
         Update: {
           id?: string
@@ -170,6 +178,10 @@ export interface Database {
           created_at?: string
           updated_at?: string
           buyer_read_status?: boolean
+          counter_amount?: number | null
+          counter_message?: string | null
+          countered_at?: string | null
+          buyer_counter_read?: boolean
         }
         Relationships: [
           {
