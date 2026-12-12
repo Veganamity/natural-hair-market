@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
     const actionText = isCountered
       ? `<p style="color:#374151;line-height:1.6;">
             Le vendeur a fait une <strong style="color:#0f766e;">contre-offre à ${counterStr}</strong> pour l'annonce suivante. Votre offre initiale de ${offerStr} reste valable : si vous ne souhaitez pas accepter, vous n'avez rien à faire.
-         </p>${counter?.counter_message ? `<p style="color:#374151;line-height:1.6;font-style:italic;background:#f0fdf4;border-radius:8px;padding:12px;">« ${counter.counter_message} »</p>` : ""}`
+         </p>`
       : isAccepted
       ? `<p style="color:#374151;line-height:1.6;">
             Bonne nouvelle ! Le vendeur a <strong style="color:#059669;">accepté votre offre</strong> de ${offerStr} pour l'annonce suivante.

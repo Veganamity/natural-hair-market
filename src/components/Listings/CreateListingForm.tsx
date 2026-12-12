@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { compressImage } from '../../lib/imageUtils';
-import { X, Upload, Image, ShieldCheck, FileText, AlertCircle } from 'lucide-react';
+import { X, Upload, Image, ShieldCheck, FileText, AlertCircle, Scissors } from 'lucide-react';
 
 interface CreateListingFormProps {
   onClose: () => void;
@@ -256,6 +256,23 @@ export function CreateListingForm({ onClose, onSuccess }: CreateListingFormProps
             <p className="text-sm text-emerald-800 font-medium">
               {t('createListing.titlePreview')} <span className="font-bold">{generateTitle()}</span>
             </p>
+          </div>
+
+          <div className="bg-emerald-50 border-2 border-emerald-300 rounded-lg p-4">
+            <div className="flex items-start gap-3">
+              <Scissors className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+              <div className="text-sm text-emerald-900">
+                <p className="font-bold mb-1">{t('createListing.prepTitle')}</p>
+                <ul className="list-disc list-inside space-y-0.5 text-emerald-800">
+                  <li>{t('createListing.prepTie')}</li>
+                  <li>{t('createListing.prepCut')}</li>
+                  <li>{t('createListing.prepClean')}</li>
+                  <li>{t('createListing.prepMeasure')}</li>
+                  <li>{t('createListing.prepWeigh')}</li>
+                </ul>
+                <p className="text-xs text-emerald-700 mt-2">{t('createListing.prepImportance')}</p>
+              </div>
+            </div>
           </div>
 
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">

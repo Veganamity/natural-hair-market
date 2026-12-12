@@ -29,7 +29,6 @@ export function OffersView() {
   const [selectedOfferForPayment, setSelectedOfferForPayment] = useState<OfferWithDetails | null>(null);
   const [counterOfferId, setCounterOfferId] = useState<string | null>(null);
   const [counterAmount, setCounterAmount] = useState('');
-  const [counterMessage, setCounterMessage] = useState('');
   const [counterLoading, setCounterLoading] = useState(false);
 
   useEffect(() => {
@@ -221,7 +220,6 @@ export function OffersView() {
         .update({
           status: 'countered',
           counter_amount: amount,
-          counter_message: counterMessage.trim() || null,
           countered_at: new Date().toISOString(),
           buyer_counter_read: false,
           updated_at: new Date().toISOString(),
@@ -235,7 +233,6 @@ export function OffersView() {
       alert(t('offers.counterSent'));
       setCounterOfferId(null);
       setCounterAmount('');
-      setCounterMessage('');
       fetchOffers();
     } catch (err: any) {
       alert(`${t('offers.counterError')} ${err.message || ''}`);
@@ -432,7 +429,6 @@ export function OffersView() {
                         onClick={() => {
                           setCounterOfferId(counterOfferId === offer.id ? null : offer.id);
                           setCounterAmount('');
-                          setCounterMessage('');
                         }}
                         className="px-4 py-2 bg-teal-600 text-white rounded-lg font-semibold hover:bg-teal-700 transition-colors flex items-center gap-2"
                       >
@@ -471,17 +467,6 @@ export function OffersView() {
                         onChange={(e) => setCounterAmount(e.target.value)}
                         className="w-full px-3 py-2 border border-teal-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                         placeholder={t('offers.counterPricePlaceholder')}
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <label className="block text-xs font-medium text-teal-800 mb-1">{t('offers.counterMessageLabel')}</label>
-                      <input
-                        type="text"
-                        maxLength={300}
-                        value={counterMessage}
-                        onChange={(e) => setCounterMessage(e.target.value)}
-                        className="w-full px-3 py-2 border border-teal-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                        placeholder={t('offers.counterMessagePlaceholder')}
                       />
                     </div>
                   </div>
@@ -553,11 +538,6 @@ export function OffersView() {
                       </div>
                     )}
                   </div>
-                  {offer.status === 'countered' && offer.counter_message && (
-                    <p className="text-sm text-orange-800 bg-orange-50 border border-orange-200 p-3 rounded-lg">
-                      {offer.counter_message}
-                    </p>
-                  )}
                   {offer.message && (
                     <p className="text-sm text-gray-600 italic bg-gray-50 p-3 rounded-lg">
                       "{offer.message}"
