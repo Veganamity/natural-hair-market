@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
-import { AlertCircle, Package, User, Truck, FileText, Search, CreditCard, MapPin, Phone, Mail, Clock, RefreshCw } from 'lucide-react';
+import { AlertCircle, Package, User, Truck, FileText, Search, CreditCard, MapPin, Phone, Mail, Clock, RefreshCw, Download } from 'lucide-react';
+import { downloadInvoicePDF } from '../../lib/invoiceGenerator';
 
 interface OrderTransaction {
   id: string;
@@ -136,6 +137,28 @@ export default function OrderAdmin() {
 
   const trackingNumber = (tx: OrderTransaction) =>
     tx.shipping_label_tracking_number || tx.tracking_number;
+
+  const handleDownloadInvoice = async (tx: OrderTransaction) => {
+    if (!tx.buyer_profile || !tx.seller_profile) {
+      alert('Coordonnées acheteur/vendeur incomplètes : facture indisponible.');
+      return;
+    }
+    const { data: listing } = await supabase
+      .from('listings')
+      .select('*')
+      .eq('id', tx.listing_id)
+      .maybeSingle();
+
+    downloadInvoicePDF({
+      transaction: {
+        ...(tx as unknown as Record<string, unknown>),
+        marketplace_commission_rate: Number(tx.amount) > 0 ? Number(tx.platform_fee) / Number(tx.amount) : 0,
+      },
+      listing: (listing as unknown as OrderTransaction['listing'] & Record<string, unknown>) || null,
+      buyer: tx.buyer_profile,
+      seller: tx.seller_profile,
+    } as unknown as Parameters<typeof downloadInvoicePDF>[0]);
+  };
 
   const filtered = orders.filter((tx) => {
     if (statusFilter !== 'all' && tx.status !== statusFilter) return false;
@@ -361,6 +384,13 @@ export default function OrderAdmin() {
                             <p><span className="text-gray-500">N° commande :</span> <span className="font-mono">{tx.id}</span></p>
                             <p className="flex items-center gap-1.5"><span className="text-gray-500">Créée le :</span> {formatDate(tx.created_at)} <Clock className="w-3 h-3 text-gray-400" /></p>
                             {tx.cancelled_at && <p><span className="text-gray-500">Annulée le :</span> {formatDate(tx.cancelled_at)}</p>}
+                            <button
+                              onClick={() => handleDownloadInvoice(tx)}
+                              className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition-colors"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              Télécharger la facture
+                            </button>
                           </div>
                         </div>
                       </div>
