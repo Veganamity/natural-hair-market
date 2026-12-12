@@ -1,5 +1,5 @@
-// One-off admin batch email: apologize to all users for a technical issue, sent exactly once.
-// Guard: insert into admin_email_batches (unique id) BEFORE sending; if the row exists, abort.
+// One-off admin batch email: apologize to all users for a technical issue.
+// Resume-safe: recipients are logged in admin_email_recipients; logged addresses are never emailed twice.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
@@ -33,14 +33,16 @@ Deno.serve(async (req: Request) => {
       .eq("id", BATCH_ID)
       .maybeSingle();
 
-    if (existing) {
-      return new Response(
-        JSON.stringify({
-          skipped: true,
-          reason: `Campagne déjà envoyée le ${existing.sent_at} (${existing.total_sent} emails). Aucun second envoi possible.`,
-        }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    // Campagne existante = mode reprise (quota dépassé lors d'un envoi précédent).
+    // Le journal des destinataires garantit qu'aucune adresse ne reçoit le message deux fois.
+    const resuming = !!existing;
+
+    if (!resuming) {
+      // Première exécution : réserve la campagne pour bloquer tout appel concurrent
+      const { error: claimError } = await supabase
+        .from("admin_email_batches")
+        .insert({ id: BATCH_ID, total_sent: 0 });
+      if (claimError) throw new Error(`Campagne déjà réservée: ${claimError.message}`);
     }
 
     const frontendUrl = Deno.env.get("FRONTEND_URL") || "https://naturalhairmarket.com";
@@ -84,18 +86,6 @@ Deno.serve(async (req: Request) => {
         </div>
       </div>
     `;
-
-    // Campagne déjà réservée : mode reprise (quota dépassé lors d'un envoi précédent).
-    // On n'envoie qu'aux destinataires absents du journal ; ceux qui ont déjà reçu ne reçoivent jamais deux fois.
-    const resuming = !!existing;
-
-    if (!resuming) {
-      // Première exécution : réserve la campagne pour bloquer tout appel concurrent
-      const { error: claimError } = await supabase
-        .from("admin_email_batches")
-        .insert({ id: BATCH_ID, total_sent: 0 });
-      if (claimError) throw new Error(`Campagne déjà réservée: ${claimError.message}`);
-    }
 
     // Destinataires déjà servis lors des exécutions précédentes
     const alreadySent = new Set<string>();

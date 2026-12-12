@@ -125,6 +125,10 @@
       "hasChanged": false,
       "hash": "027c80df5f4ac59e3eb8d6b01197fa52b3c882022fffb7a75f7af48e494472f7"
     },
+    "send-batch-apology-email": {
+      "hasChanged": false,
+      "hash": "8853502cd221b3696615c1350ce0293fcc16e2b0d8c27697388881a6bf8c3ec5"
+    },
     "send-buyback-email": {
       "hasChanged": false,
       "hash": "c8aa3999a41ab9727d37d449475e4803a6dc9d282f1e62f8b7d71004a688bdad"
@@ -148,10 +152,6 @@
     "sync-stripe-statuses": {
       "hasChanged": false,
       "hash": "034e5c67121043606411ac550b01f0aa3cbad439be7e6440e87be3e438e16884"
-    },
-    "send-batch-apology-email": {
-      "hasChanged": false,
-      "hash": "d6fb0525dd7dbdd50bb1466d5dfceac23127a40e51f3e2755a075be6ebe65fd8"
     }
   }
 }
