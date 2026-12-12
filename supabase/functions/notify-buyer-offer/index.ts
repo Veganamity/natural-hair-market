@@ -77,21 +77,21 @@ Deno.serve(async (req: Request) => {
     const counterStr = counter?.counter_amount != null ? `${Number(counter.counter_amount).toFixed(2)} €` : "";
 
     const subject = isCountered
-      ? `Contre-offre du vendeur — ${listingTitle}`
+      ? `Contre-offre reçue sur votre proposition d'achat — ${listingTitle}`
       : isAccepted
-      ? `Votre offre a été acceptée — ${listingTitle}`
-      : `Votre offre n'a pas été retenue — ${listingTitle}`;
+      ? `Votre proposition d'achat a été acceptée — ${listingTitle}`
+      : `Votre proposition d'achat n'a pas été retenue — ${listingTitle}`;
 
     const actionText = isCountered
       ? `<p style="color:#374151;line-height:1.6;">
-            Le vendeur a fait une <strong style="color:#0f766e;">contre-offre à ${counterStr}</strong> pour l'annonce suivante. Votre offre initiale de ${offerStr} reste valable : si vous ne souhaitez pas accepter, vous n'avez rien à faire.
+            Vous avez fait une proposition d'achat en tant qu'acheteur. Le vendeur a répondu par une <strong style="color:#0f766e;">contre-offre à ${counterStr}</strong> pour l'annonce suivante. Votre offre initiale de ${offerStr} reste valable : si vous ne souhaitez pas accepter, vous n'avez rien à faire.
          </p>`
       : isAccepted
       ? `<p style="color:#374151;line-height:1.6;">
-            Bonne nouvelle ! Le vendeur a <strong style="color:#059669;">accepté votre offre</strong> de ${offerStr} pour l'annonce suivante.
+            Bonne nouvelle ! Votre <strong style="color:#059669;">proposition d'achat</strong> de ${offerStr} a été <strong style="color:#059669;">acceptée par le vendeur</strong> pour l'annonce suivante.
          </p>`
       : `<p style="color:#374151;line-height:1.6;">
-            Le vendeur n'a pas retenu votre offre de ${offerStr} pour l'annonce suivante.
+            Votre proposition d'achat de ${offerStr} n'a pas été retenue par le vendeur pour l'annonce suivante.
          </p>`;
 
     const ctaBlock = isCountered
@@ -131,6 +131,9 @@ Deno.serve(async (req: Request) => {
         </div>
         <div style="padding:32px;">
           <h2 style="color:#1f2937;margin-top:0;">Bonjour ${buyerName},</h2>
+          <p style="color:#6b7280;font-size:13px;margin:0 0 16px;">
+            Cet e-mail concerne votre <strong>proposition d'achat</strong> en tant qu'acheteur.
+          </p>
           ${actionText}
           <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px;margin:24px 0;">
             <p style="margin:0 0 8px;font-size:14px;color:#6b7280;">Annonce</p>
