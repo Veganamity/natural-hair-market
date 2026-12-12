@@ -27,7 +27,7 @@
 - Numérotation de facture à la volée `FAC-AAAAMM-XXXXXXXX` — non conforme au droit français ; NaturalHairMarket désigné émetteur, vendeur non émetteur légal.
 - Commission 10 % via Stripe Connect ; pas de facture de commission séparée ; pas de parcours distinct particulier/pro.
 - Suivi Stripe : 48 comptes vérifiés (21 actifs, 26 en attente d'action, 1 clé étrangère illisible) ; campagne de rappel Resend envoyée.
-- **Campagne email d'excuses (problème technique résolu) à tous les utilisateurs** : envoi unique avec verrou anti-doublon en base (liste des destinataires déjà servis persistée) ; 178 envoyés, 240 en attente — quota quotidien Resend atteint ; reprise à redemander (« envoie la suite »), la fonction n'envoie qu'aux non-destinataires. Contenu : excuses, confirmation rétablissement (navigation, commandes, paiements), remerciements, bouton retour site.
+- **Campagne email d'excuses (problème technique résolu) à tous les utilisateurs** : envoi séquentiel ; journal des destinataires déjà servis en base sert de garantie anti-doublon (le verrou anti-doublon initial a été retiré car il bloquait la reprise à tort ; il enclenchait aussi l'envoi après la création du journal). Historique : 178 envoyés le 10 décembre, puis 201 après reconstitution du journal (profils 1–178 dans l'ordre de traitement, l'envoi étant strictement séquentiel) → **379 envoyés, 39 en attente**, quota quotidien Resend atteint de nouveau. Relance par l'utilisateur (« envoie la suite ») : la fonction n'envoie qu'aux non-destinataires. Contenu : excuses, confirmation rétablissement (navigation, commandes, paiements), remerciements, bouton retour site.
 - Transferts hors EEE identifiés : Google et Stripe (USA, clauses contractuelles types à documenter) ; Supabase/SendCloud en Europe (région à confirmer).
 - Priorités connues restantes : registre de numérotation persistant, factures de commission, coordonnées légales, TVA, avoirs, archivage, e-reporting, réconciliation Stripe.
 
@@ -38,7 +38,7 @@
 - Conservation/inaltérabilité des factures ; calendrier facturation électronique française à valider avec un expert-comptable.
 - Registre des traitements et mentions légales RGPD à compléter ; conformité finale à valider par un juriste.
 - Suivi campagne Stripe : complétion des 26 vendeurs, aide au compte à clé étrangère, surveillance spam Resend.
-- Campagne excuses : reprise des 240 emails restants après réinitialisation du quota Resend — à relancer par l'utilisateur ; surveiller qu'aucun doublon ne parte.
+- Campagne excuses : envoyer les 39 derniers emails au prochain créneau (quota réinitialisé) ; vérifier zéro doublon parmi les 379 premiers.
 - Vérifier le bandeau/centre de préférences en conditions réelles (clics, mobile Android, parcours de paiement Stripe, déconnexion/reconnexion) — non testés en navigateur ; durée exacte de la clé `language` à confirmer dans le code.
 - Trois erreurs de typage préexistantes (OfferAdmin, OrderAdmin, SellMyHair) hors périmètre cookies.
 - Confirmer la région Supabase dans la console pour l'annonce des transferts de données.
