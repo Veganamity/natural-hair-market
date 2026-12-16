@@ -402,6 +402,14 @@ export function EditListingForm({ listing, onClose, onSuccess }: EditListingForm
                   <option value="Danemark">Danemark</option>
                   <option value="Finlande">Finlande</option>
                   <option value="Grèce">Grèce</option>
+                  <option value="Slovénie">Slovénie</option>
+                  <option value="Estonie">Estonie</option>
+                  <option value="Lettonie">Lettonie</option>
+                  <option value="Lituanie">Lituanie</option>
+                  <option value="Chypre">Chypre</option>
+                  <option value="Malte">Malte</option>
+                  <option value="Islande">Islande</option>
+                  <option value="Liechtenstein">Liechtenstein</option>
                   <option value="Russie">Russie</option>
                   <option value="Ukraine">Ukraine</option>
                 </optgroup>
