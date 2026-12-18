@@ -18,7 +18,20 @@ const STATIC_PAGES = [
   { loc: "/sales", priority: "0.4", changefreq: "yearly" },
   { loc: "/refund", priority: "0.5", changefreq: "yearly" },
   { loc: "/privacy", priority: "0.4", changefreq: "yearly" },
+  { loc: "/politique-cookies", priority: "0.4", changefreq: "yearly" },
 ];
+
+// Paires linguistiques FR/EN pour les pages d'acquisition clés
+const EN_ALTERNATES: Record<string, string> = {
+  "/": "/en",
+  "/marketplace": "/en/marketplace",
+  "/vendre-mes-cheveux": "/en/sell-your-hair",
+  "/achat-cheveux-naturels-europeens": "/en/buy-european-hair",
+};
+
+function hreflangLinks(frPath: string, enPath: string): string {
+  return `\n    <xhtml:link rel="alternate" hreflang="fr" href="${escapeXml(SITE_URL + frPath)}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(SITE_URL + enPath)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(SITE_URL + frPath)}"/>`;
+}
 
 function slugify(text: string): string {
   return text
@@ -73,12 +86,26 @@ Deno.serve(async (_req: Request) => {
     const today = new Date().toISOString().split("T")[0];
 
     const staticUrls = STATIC_PAGES.map(
-      (page) => `
+      (page) => {
+        const enPath = EN_ALTERNATES[page.loc];
+        const alternates = enPath ? hreflangLinks(page.loc, enPath) : "";
+        return `
   <url>
-    <loc>${escapeXml(SITE_URL + page.loc)}</loc>
+    <loc>${escapeXml(SITE_URL + page.loc)}</loc>${alternates}
     <lastmod>${today}</lastmod>
     <changefreq>${page.changefreq}</changefreq>
     <priority>${page.priority}</priority>
+  </url>`;
+      }
+    ).join("");
+
+    const enStaticUrls = Object.entries(EN_ALTERNATES).map(
+      ([frPath, enPath]) => `
+  <url>
+    <loc>${escapeXml(SITE_URL + enPath)}</loc>${hreflangLinks(frPath, enPath)}
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>`
     ).join("");
 
@@ -99,8 +126,9 @@ Deno.serve(async (_req: Request) => {
     }).join("");
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${staticUrls}
+${enStaticUrls}
 ${listingUrls}
 </urlset>`;
 

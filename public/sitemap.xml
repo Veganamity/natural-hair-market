@@ -1,28 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
 
   <url>
     <loc>https://www.naturalhairmarket.com/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.naturalhairmarket.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.naturalhairmarket.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.naturalhairmarket.com/"/>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <url>
+    <loc>https://www.naturalhairmarket.com/en</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.naturalhairmarket.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.naturalhairmarket.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.naturalhairmarket.com/"/>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
 
   <url>
     <loc>https://www.naturalhairmarket.com/marketplace</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.naturalhairmarket.com/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.naturalhairmarket.com/en/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.naturalhairmarket.com/marketplace"/>
+    <changefreq>hourly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://www.naturalhairmarket.com/en/marketplace</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.naturalhairmarket.com/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.naturalhairmarket.com/en/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.naturalhairmarket.com/marketplace"/>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <url>
     <loc>https://www.naturalhairmarket.com/vendre-mes-cheveux</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.naturalhairmarket.com/vendre-mes-cheveux"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.naturalhairmarket.com/en/sell-your-hair"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.naturalhairmarket.com/vendre-mes-cheveux"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://www.naturalhairmarket.com/en/sell-your-hair</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.naturalhairmarket.com/vendre-mes-cheveux"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.naturalhairmarket.com/en/sell-your-hair"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.naturalhairmarket.com/vendre-mes-cheveux"/>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://www.naturalhairmarket.com/achat-cheveux-naturels-europeens</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.naturalhairmarket.com/achat-cheveux-naturels-europeens"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.naturalhairmarket.com/en/buy-european-hair"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.naturalhairmarket.com/achat-cheveux-naturels-europeens"/>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://www.naturalhairmarket.com/en/buy-european-hair</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.naturalhairmarket.com/achat-cheveux-naturels-europeens"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.naturalhairmarket.com/en/buy-european-hair"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.naturalhairmarket.com/achat-cheveux-naturels-europeens"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://www.naturalhairmarket.com/sell-my-hair</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
 
   <url>
