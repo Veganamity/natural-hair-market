@@ -15,6 +15,9 @@ interface StaticPage {
   itPath?: string;
   itTitle?: string;
   itDescription?: string;
+  esPath?: string;
+  esTitle?: string;
+  esDescription?: string;
 }
 
 const STATIC_PAGES: StaticPage[] = [
@@ -28,6 +31,9 @@ const STATIC_PAGES: StaticPage[] = [
     itPath: '/it',
     itTitle: 'Compra e Vendi Capelli Naturali in Europa | Natural Hair Market',
     itDescription: 'Compra capelli umani naturali da venditori europei verificati, o vendi i tuoi capelli in sicurezza. Pagamenti Stripe sicuri, spedizioni tracciate in tutta Europa.',
+    esPath: '/es',
+    esTitle: 'Compra y Vende Cabello Natural en Europa | Natural Hair Market',
+    esDescription: 'Compra cabello humano natural a vendedores europeos verificados, o vende tu propio cabello con seguridad. Pagos Stripe seguros, envíos con seguimiento en toda Europa.',
   },
   {
     path: '/marketplace',
@@ -39,6 +45,9 @@ const STATIC_PAGES: StaticPage[] = [
     itPath: '/it/marketplace',
     itTitle: 'Capelli Naturali in Vendita in Europa | Natural Hair Market',
     itDescription: 'Sfoglia centinaia di annunci di capelli umani naturali in vendita in Europa: biondi, castani, bruni. Capelli vergini, tinti o trattati da 15 cm. Pagamento sicuro.',
+    esPath: '/es/marketplace',
+    esTitle: 'Cabello Natural en Venta en Europa | Natural Hair Market',
+    esDescription: 'Explora cientos de anuncios de cabello humano natural en venta en Europa: rubio, castaño, moreno. Cabello virgen, teñido o tratado desde 15 cm. Pago seguro.',
   },
   {
     path: '/vendre-mes-cheveux',
@@ -50,6 +59,9 @@ const STATIC_PAGES: StaticPage[] = [
     itPath: '/it/vendi-i-tuoi-capelli',
     itTitle: 'Vendi i Tuoi Capelli Naturali | Natural Hair Market',
     itDescription: 'Vendi i tuoi capelli naturali in sicurezza e ricevi il pagamento in modo protetto. Stima il valore dei tuoi capelli e pubblichi l\'annuncio gratis. Lunghezza minima 15 cm.',
+    esPath: '/es/vende-tu-cabello',
+    esTitle: 'Vende tu Cabello Natural | Natural Hair Market',
+    esDescription: 'Vende tu cabello natural con seguridad y recibe el pago de forma protegida. Calcula el valor de tu cabello y publica tu anuncio gratis. Longitud mínima 15 cm.',
   },
   {
     path: '/sell-my-hair',
@@ -66,6 +78,9 @@ const STATIC_PAGES: StaticPage[] = [
     itPath: '/it/compra-capelli-europei',
     itTitle: 'Compra Capelli Naturali Europei | Natural Hair Market',
     itDescription: 'Acquista capelli umani naturali europei direttamente da venditori verificati. Capelli vergini, tinti, lisci o ricci. Pagamento sicuro, consegna tracciata in tutta Europa.',
+    esPath: '/es/compra-cabello-europeo',
+    esTitle: 'Compra Cabello Natural Europeo | Natural Hair Market',
+    esDescription: 'Compra cabello humano natural europeo directamente a vendedores verificados. Cabello virgen, teñido, liso o rizado. Pago seguro, entrega con seguimiento en toda Europa.',
   },
   {
     path: '/faq',
@@ -213,10 +228,50 @@ const IT_SHELL_FOOTER = `<footer>
           <a href="/privacy">Privacy</a>
         </footer>`;
 
-function hreflangLinks(frPath: string, paths: { en?: string; it?: string }): string {
+const ES_SHELL_MAIN = `<main>
+          <h1>Compra y vende <span>cabello natural</span> en toda Europa</h1>
+          <p class="lead">
+            ¿Eres un particular o un salón? Vende tu cabello natural al mejor precio.
+            ¿Eres fabricante de pelucas, profesional de extensiones o particular? Encuentra cabello de alta calidad directamente de vendedores verificados.
+          </p>
+          <a class="cta" href="/es/marketplace">Explorar anuncios</a>
+          <a class="cta-outline" href="/es/vende-tu-cabello">Vende tu cabello</a>
+
+          <div class="features">
+            <div class="feature">
+              <h2>Compra segura</h2>
+              <p>Pago protegido, reembolso garantizado si algo sale mal. Compra con confianza.</p>
+            </div>
+            <div class="feature">
+              <h2>Cabello 100% natural</h2>
+              <p>Cada anuncio es verificado por nuestro equipo. Cabello humano sin tratar, desde 15 cm.</p>
+            </div>
+            <div class="feature">
+              <h2>Particulares y salones</h2>
+              <p>Particulares, salones certificados y profesionales de las extensiones — un solo lugar para encontrar exactamente lo que buscas.</p>
+            </div>
+            <div class="feature">
+              <h2>Entrega en toda Europa</h2>
+              <p>Envío con seguimiento en cada pedido, firma obligatoria en la entrega.</p>
+            </div>
+          </div>
+        </main>`;
+
+const ES_SHELL_FOOTER = `<footer>
+          <a href="/es/marketplace">Marketplace</a>
+          <a href="/es/vende-tu-cabello">Vende tu cabello</a>
+          <a href="/es/compra-cabello-europeo">Compra cabello europeo</a>
+          <a href="/faq">FAQ</a>
+          <a href="/about">Quiénes somos</a>
+          <a href="/terms">Términos</a>
+          <a href="/privacy">Privacidad</a>
+        </footer>`;
+
+function hreflangLinks(frPath: string, paths: { en?: string; it?: string; es?: string }): string {
   let links = `\n    <link rel="alternate" hreflang="fr" href="${BASE_URL}${frPath}" />`;
   if (paths.en) links += `\n    <link rel="alternate" hreflang="en" href="${BASE_URL}${paths.en}" />`;
   if (paths.it) links += `\n    <link rel="alternate" hreflang="it" href="${BASE_URL}${paths.it}" />`;
+  if (paths.es) links += `\n    <link rel="alternate" hreflang="es" href="${BASE_URL}${paths.es}" />`;
   links += `\n    <link rel="alternate" hreflang="x-default" href="${BASE_URL}${frPath}" />`;
   return links;
 }
@@ -254,10 +309,10 @@ function prerenderRoutesPlugin(): Plugin {
           .replace(/(<link[^>]*id="canonical-url"[^>]*href=")[^"]*(")/,  `$1${BASE_URL}${page.path}$2`)
           .replace(/(<link[^>]*href=")[^"]*("[^>]*id="canonical-url")/,  `$1${BASE_URL}${page.path}$2`);
 
-        const hasAlternates = page.enPath || page.itPath;
+        const hasAlternates = page.enPath || page.itPath || page.esPath;
 
         if (hasAlternates) {
-          html = html.replace(/(<link[^>]*id="canonical-url"[^>]*>)/, `$1${hreflangLinks(page.path, { en: page.enPath, it: page.itPath })}`);
+          html = html.replace(/(<link[^>]*id="canonical-url"[^>]*>)/, `$1${hreflangLinks(page.path, { en: page.enPath, it: page.itPath, es: page.esPath })}`);
         }
 
         writeFileSync(join(dir, 'index.html'), html);
@@ -282,9 +337,18 @@ function prerenderRoutesPlugin(): Plugin {
             shellMain: IT_SHELL_MAIN,
             shellFooter: IT_SHELL_FOOTER,
           },
+          {
+            path: page.esPath,
+            title: page.esTitle,
+            description: page.esDescription,
+            lang: 'es',
+            locale: 'es_ES',
+            shellMain: ES_SHELL_MAIN,
+            shellFooter: ES_SHELL_FOOTER,
+          },
         ];
 
-        // Versions anglaise et italienne (pages d'acquisition clés uniquement)
+        // Versions anglaise, italienne et espagnole (pages d'acquisition clés uniquement)
         for (const lv of localizedVersions) {
           if (!lv.path || !lv.title || !lv.description) continue;
 
@@ -305,7 +369,7 @@ function prerenderRoutesPlugin(): Plugin {
             .replace(/<meta property="og:locale" content="fr_FR" \/>/, `<meta property="og:locale" content="${lv.locale}" />`)
             .replace(/(<link[^>]*id="canonical-url"[^>]*href=")[^"]*(")/,  `$1${BASE_URL}${lv.path}$2`)
             .replace(/(<link[^>]*href=")[^"]*("[^>]*id="canonical-url")/,  `$1${BASE_URL}${lv.path}$2`)
-            .replace(/(<link[^>]*id="canonical-url"[^>]*>)/, `$1${hreflangLinks(page.path, { en: page.enPath, it: page.itPath })}`)
+            .replace(/(<link[^>]*id="canonical-url"[^>]*>)/, `$1${hreflangLinks(page.path, { en: page.enPath, it: page.itPath, es: page.esPath })}`)
             .replace(/<main>[\s\S]*?<\/main>/, lv.shellMain)
             .replace(/<footer>[\s\S]*?<\/footer>/, lv.shellFooter);
 
@@ -314,7 +378,7 @@ function prerenderRoutesPlugin(): Plugin {
         }
       }
 
-      console.log(`\n✓ Pre-rendered ${rendered} static routes for SEO (FR + EN + IT)\n`);
+      console.log(`\n✓ Pre-rendered ${rendered} static routes for SEO (FR + EN + IT + ES)\n`);
     },
   };
 }

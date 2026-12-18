@@ -96,10 +96,14 @@ const PATH_TO_VIEW: Record<string, string> = {
   '/it/marketplace': 'marketplace',
   '/it/vendi-i-tuoi-capelli': 'sell-my-hair',
   '/it/compra-capelli-europei': 'buy-european-hair',
+  '/es': 'landing',
+  '/es/marketplace': 'marketplace',
+  '/es/vende-tu-cabello': 'sell-my-hair',
+  '/es/compra-cabello-europeo': 'buy-european-hair',
 };
 
 // Préfixes d'URL par langue (SEO) : la langue correspondante est forcée à l'arrivée
-const LANGUAGE_PATHS: Record<string, 'en' | 'it'> = {
+const LANGUAGE_PATHS: Record<string, 'en' | 'it' | 'es'> = {
   '/en': 'en',
   '/en/marketplace': 'en',
   '/en/sell-your-hair': 'en',
@@ -108,6 +112,10 @@ const LANGUAGE_PATHS: Record<string, 'en' | 'it'> = {
   '/it/marketplace': 'it',
   '/it/vendi-i-tuoi-capelli': 'it',
   '/it/compra-capelli-europei': 'it',
+  '/es': 'es',
+  '/es/marketplace': 'es',
+  '/es/vende-tu-cabello': 'es',
+  '/es/compra-cabello-europeo': 'es',
 };
 
 // Mapping view → URL canonique
@@ -171,7 +179,7 @@ function getInitialView(): ViewName {
 function AppContent() {
   const { user, profile, loading, signOut } = useAuth();
   const { t, language, setLanguage } = useLanguage();
-  // Si le visiteur arrive sur une URL anglaise ou italienne (SEO), on force la langue une seule fois
+  // Si le visiteur arrive sur une URL anglaise, italienne ou espagnole (SEO), on force la langue une seule fois
   useEffect(() => {
     const pathLang = LANGUAGE_PATHS[normalizePath(window.location.pathname)];
     if (pathLang && language !== pathLang) {
@@ -343,7 +351,7 @@ function AppContent() {
     if (currentView === 'listing-page' && window.location.pathname.startsWith('/annonce/')) {
       path = window.location.pathname;
     } else if (LANGUAGE_PATHS[normalizePath(window.location.pathname)]) {
-      // Sur une URL de langue (EN/IT), on ne réécrit pas l'adresse (canonical déjà correct côté statique)
+      // Sur une URL de langue (EN/IT/ES), on ne réécrit pas l'adresse (canonical déjà correct côté statique)
       path = normalizePath(window.location.pathname);
     } else {
       path = VIEW_TO_PATH[currentView] ?? `/${currentView}`;

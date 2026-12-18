@@ -21,16 +21,16 @@ const STATIC_PAGES = [
   { loc: "/politique-cookies", priority: "0.4", changefreq: "yearly" },
 ];
 
-// Paires linguistiques FR/EN/IT pour les pages d'acquisition clés
-const LANGUAGE_ALTERNATES: Record<string, { en: string; it: string }> = {
-  "/": { en: "/en", it: "/it" },
-  "/marketplace": { en: "/en/marketplace", it: "/it/marketplace" },
-  "/vendre-mes-cheveux": { en: "/en/sell-your-hair", it: "/it/vendi-i-tuoi-capelli" },
-  "/achat-cheveux-naturels-europeens": { en: "/en/buy-european-hair", it: "/it/compra-capelli-europei" },
+// Paires linguistiques FR/EN/IT/ES pour les pages d'acquisition clés
+const LANGUAGE_ALTERNATES: Record<string, { en: string; it: string; es: string }> = {
+  "/": { en: "/en", it: "/it", es: "/es" },
+  "/marketplace": { en: "/en/marketplace", it: "/it/marketplace", es: "/es/marketplace" },
+  "/vendre-mes-cheveux": { en: "/en/sell-your-hair", it: "/it/vendi-i-tuoi-capelli", es: "/es/vende-tu-cabello" },
+  "/achat-cheveux-naturels-europeens": { en: "/en/buy-european-hair", it: "/it/compra-capelli-europei", es: "/es/compra-cabello-europeo" },
 };
 
-function hreflangLinks(frPath: string, paths: { en: string; it: string }): string {
-  return `\n    <xhtml:link rel="alternate" hreflang="fr" href="${escapeXml(SITE_URL + frPath)}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(SITE_URL + paths.en)}"/>\n    <xhtml:link rel="alternate" hreflang="it" href="${escapeXml(SITE_URL + paths.it)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(SITE_URL + frPath)}"/>`;
+function hreflangLinks(frPath: string, paths: { en: string; it: string; es: string }): string {
+  return `\n    <xhtml:link rel="alternate" hreflang="fr" href="${escapeXml(SITE_URL + frPath)}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(SITE_URL + paths.en)}"/>\n    <xhtml:link rel="alternate" hreflang="it" href="${escapeXml(SITE_URL + paths.it)}"/>\n    <xhtml:link rel="alternate" hreflang="es" href="${escapeXml(SITE_URL + paths.es)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(SITE_URL + frPath)}"/>`;
 }
 
 function slugify(text: string): string {
@@ -103,6 +103,7 @@ Deno.serve(async (_req: Request) => {
       .flatMap(([frPath, paths]) => [
         { lang: 'en', path: paths.en, frPath },
         { lang: 'it', path: paths.it, frPath },
+        { lang: 'es', path: paths.es, frPath },
       ])
       .map(
         ({ path }) => `

@@ -82,6 +82,25 @@ const FAQS_IT = [
   },
 ];
 
+const FAQS_ES = [
+  {
+    q: '¿El cabello es realmente natural?',
+    a: 'Sí. Cada anuncio especifica el estado exacto del cabello: virgen (nunca teñido), teñido o tratado. Los vendedores están obligados a describir fielmente su lote y a proporcionar fotos conformes. Nuestro equipo modera cada anuncio antes de su publicación. Cualquier discrepancia notificada dentro de las 72 horas siguientes a la recepción activa un procedimiento de reembolso.',
+  },
+  {
+    q: '¿Puedo devolver mi pedido?',
+    a: 'Si el cabello recibido no coincide con la descripción (color, longitud, estado), abre una disputa dentro de las 72 horas posteriores a la recepción. Nuestro equipo examina las fotos y los mensajes intercambiados, y puede ordenar un reembolso completo. La trazabilidad completa de las transacciones facilita la rápida resolución de cada disputa.',
+  },
+  {
+    q: '¿Qué tipos de cabello europeo se encuentran?',
+    a: 'El marketplace ofrece cabello liso, ondulado, rizado y afro. Los tonos naturales van del rubio platino al castaño oscuro, pasando por el rojo y el gris plateado. Las longitudes disponibles van de 30 cm a más de 80 cm. Todos los lotes provienen de vendedores verificados, establecidos en Francia o en Europa.',
+  },
+  {
+    q: '¿Cómo se fijan los precios?',
+    a: 'Cada vendedor fija libremente su precio. No hay precios impuestos ni intermediarios. Este modelo directo permite precios competitivos para el comprador y una remuneración justa para el vendedor. Los precios varían según la longitud, la textura, el color y el estado del cabello. Compara varios anuncios para encontrar la mejor relación calidad-precio.',
+  },
+];
+
 const GUARANTEES_FR = [
   {
     icon: <ShieldCheck className="w-6 h-6 text-emerald-600" />,
@@ -163,12 +182,39 @@ const GUARANTEES_IT = [
   },
 ];
 
+const GUARANTEES_ES = [
+  {
+    icon: <ShieldCheck className="w-6 h-6 text-emerald-600" />,
+    bg: 'bg-emerald-50 border-emerald-100',
+    title: 'Pago seguro',
+    desc: 'Cada transacción está protegida por Stripe. Los fondos se retienen hasta la confirmación de una recepción conforme.',
+  },
+  {
+    icon: <CheckCircle className="w-6 h-6 text-blue-600" />,
+    bg: 'bg-blue-50 border-blue-100',
+    title: 'Trazabilidad garantizada',
+    desc: 'Cada lote está asociado a un vendedor verificado. Origen europeo, abastecimiento directo de particular a particular, de profesional a profesional, de particular a profesional y de profesional a particular.',
+  },
+  {
+    icon: <Award className="w-6 h-6 text-amber-500" />,
+    bg: 'bg-amber-50 border-amber-100',
+    title: 'Moderación de anuncios',
+    desc: 'Nuestro equipo valida cada anuncio para asegurarse de que las descripciones y las fotos se correspondan con la realidad.',
+  },
+  {
+    icon: <Lock className="w-6 h-6 text-teal-600" />,
+    bg: 'bg-teal-50 border-teal-100',
+    title: 'Programa de protección del comprador',
+    desc: 'En caso de no conformidad, abre una disputa. Reembolso completo si el cabello no coincide.',
+  },
+];
+
 export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHairProps) {
   const { language } = useLanguage();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
-  const FAQS = language === 'fr' ? FAQS_FR : language === 'it' ? FAQS_IT : FAQS_EN;
-  const GUARANTEES = language === 'fr' ? GUARANTEES_FR : language === 'it' ? GUARANTEES_IT : GUARANTEES_EN;
+  const FAQS = language === 'fr' ? FAQS_FR : language === 'it' ? FAQS_IT : language === 'es' ? FAQS_ES : FAQS_EN;
+  const GUARANTEES = language === 'fr' ? GUARANTEES_FR : language === 'it' ? GUARANTEES_IT : language === 'es' ? GUARANTEES_ES : GUARANTEES_EN;
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -178,12 +224,16 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
       ? 'Achats cheveux naturels européens | Natural Hair Market'
       : language === 'it'
       ? 'Compra capelli naturali europei | Natural Hair Market'
+      : language === 'es'
+      ? 'Compra cabello natural europeo | Natural Hair Market'
       : 'Buy European Natural Hair | Natural Hair Market';
     if (metaDesc) {
       metaDesc.content = language === 'fr'
         ? 'Achetez des cheveux naturels humains européens directement auprès de vendeurs vérifiés. Cheveux vierges, colorés, lisses ou bouclés. Paiement sécurisé, livraison Colissimo ou Mondial Relay.'
         : language === 'it'
         ? 'Acquista capelli naturali umani europei direttamente da venditori verificati. Capelli vergini, tinti, lisci o ricci. Pagamento sicuro, spedizione in tutta Europa.'
+        : language === 'es'
+        ? 'Compra cabello natural humano europeo directamente a vendedores verificados. Cabello virgen, teñido, liso o rizado. Pago seguro, entrega con seguimiento en toda Europa.'
         : 'Buy European natural human hair directly from verified sellers. Virgin, colored, straight or curly hair. Secure payment, Colissimo or Mondial Relay shipping.';
     }
     return () => {
@@ -262,6 +312,41 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
           body: "Il venditore spedisce tramite Colissimo o Mondial Relay con firma obbligatoria. Verifica la conformità al ricevimento. Conferma per liberare il pagamento. In caso di problema, apri una contestazione entro 72 ore.",
         },
       ]
+    : language === 'es'
+    ? [
+        {
+          num: 1,
+          color: 'bg-emerald-600',
+          icon: <Search className="w-5 h-5 text-emerald-600" />,
+          bg: 'bg-emerald-50 border-emerald-100',
+          title: 'Explora los anuncios',
+          body: 'Filtra por textura, longitud, color y estado (virgen, teñido, tratado). Consulta las fotos, la descripción y el perfil del vendedor. Añade tus favoritos para comparar.',
+        },
+        {
+          num: 2,
+          color: 'bg-blue-600',
+          icon: <Heart className="w-5 h-5 text-blue-600" />,
+          bg: 'bg-blue-50 border-blue-100',
+          title: 'Contacta con el servicio de atención al cliente',
+          body: 'Haz tus preguntas directamente por correo electrónico. Pregunta si lo necesitas. El servicio de atención al cliente puede responderte antes de realizar tu pedido.',
+        },
+        {
+          num: 3,
+          color: 'bg-amber-500',
+          icon: <CreditCard className="w-5 h-5 text-amber-500" />,
+          bg: 'bg-amber-50 border-amber-100',
+          title: 'Pago seguro',
+          body: 'Paga en línea a través de Stripe. Los fondos se retienen hasta la confirmación de una recepción conforme. Ningún pago directo al vendedor. Tu dinero está protegido.',
+        },
+        {
+          num: 4,
+          color: 'bg-teal-600',
+          icon: <Package className="w-5 h-5 text-teal-600" />,
+          bg: 'bg-teal-50 border-teal-100',
+          title: 'Entrega y confirmación',
+          body: 'El vendedor envía mediante Colissimo o Mondial Relay con firma obligatoria. Verifica la conformidad al recibir. Confirma para liberar el pago. En caso de problema, abre una disputa dentro de las 72 horas.',
+        },
+      ]
     : [
         {
           num: 1,
@@ -311,6 +396,13 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
         { icon: <CheckCircle className="w-5 h-5 text-emerald-600" />, text: 'Selezione unica in Europa — centinaia di annunci' },
         { icon: <CheckCircle className="w-5 h-5 text-emerald-600" />, text: 'Trasparenza totale — origine certificata, foto reali' },
       ]
+    : language === 'es'
+    ? [
+        { icon: <CheckCircle className="w-5 h-5 text-emerald-600" />, text: 'Precios directos entre particulares — sin intermediarios' },
+        { icon: <CheckCircle className="w-5 h-5 text-emerald-600" />, text: 'Cabello natural sin tratar — cutícula intacta' },
+        { icon: <CheckCircle className="w-5 h-5 text-emerald-600" />, text: 'Selección única en Europa — cientos de anuncios' },
+        { icon: <CheckCircle className="w-5 h-5 text-emerald-600" />, text: 'Transparencia total — origen certificado, fotos reales' },
+      ]
     : [
         { icon: <CheckCircle className="w-5 h-5 text-emerald-600" />, text: 'Direct prices between individuals — no intermediary' },
         { icon: <CheckCircle className="w-5 h-5 text-emerald-600" />, text: 'Raw untreated hair — intact cuticle' },
@@ -358,6 +450,27 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
           bg: 'bg-rose-50 border-rose-100',
           title: 'Privati',
           desc: 'Extension personali di alta qualità o capelli per parrucche mediche. Ordina senza minimo.',
+        },
+      ]
+    : language === 'es'
+    ? [
+        {
+          icon: <Scissors className="w-7 h-7 text-emerald-600" />,
+          bg: 'bg-emerald-50 border-emerald-100',
+          title: 'Fabricantes de pelucas y talleres',
+          desc: 'Abastece tus creaciones con cabello virgen europeo. Stocks disponibles todo el año, de todas las longitudes.',
+        },
+        {
+          icon: <Users className="w-7 h-7 text-blue-600" />,
+          bg: 'bg-blue-50 border-blue-100',
+          title: 'Salones y extensiones',
+          desc: 'Compra mechones que cumplan tus exigencias. Trazabilidad total, origen certificado, entrega segura.',
+        },
+        {
+          icon: <Heart className="w-7 h-7 text-rose-500" />,
+          bg: 'bg-rose-50 border-rose-100',
+          title: 'Particulares',
+          desc: 'Extensiones personales de alta calidad o cabello para pelucas médicas. Pide sin mínimo.',
         },
       ]
     : [
@@ -423,6 +536,27 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
           detail: 'Ciocca rossa, 50 cm',
         },
       ]
+    : language === 'es'
+    ? [
+        {
+          name: 'Marc D.',
+          role: 'Fabricante de pelucas, París',
+          text: 'La trazabilidad es exactamente lo que buscaba. Conozco el origen de cada mechón. Mis clientas están encantadas.',
+          detail: 'Mechones rubios, 60 cm',
+        },
+        {
+          name: 'Sophie L.',
+          role: 'Salón de extensiones, Lyon',
+          text: 'Cabello europeo de muy buena calidad, conforme a las fotos. Entrega rápida con firma. Lo recomiendo.',
+          detail: 'Lote castaño, 45 cm',
+        },
+        {
+          name: 'Isabelle K.',
+          role: 'Particular, Burdeos',
+          text: 'Necesitaba cabello para una peluca médica. El proceso es sencillo, tranquilizador y el cabello coincide perfectamente.',
+          detail: 'Mechón pelirrojo, 50 cm',
+        },
+      ]
     : [
         {
           name: 'Marc D.',
@@ -452,12 +586,12 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
         <div className="max-w-4xl mx-auto px-4 py-12 md:py-16 text-center">
           <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-full px-4 py-1.5 text-emerald-700 text-sm font-medium mb-5">
             <Globe className="w-4 h-4" />
-            {language === 'fr' ? 'Marketplace cheveux naturels européens' : language === 'it' ? 'Marketplace di capelli naturali europei' : 'European Natural Hair Marketplace'}
+            {language === 'fr' ? 'Marketplace cheveux naturels européens' : language === 'it' ? 'Marketplace di capelli naturali europei' : language === 'es' ? 'Marketplace de cabello natural europeo' : 'European Natural Hair Marketplace'}
           </div>
 
           {/* H1 imposé — ne pas modifier */}
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 leading-tight">
-            {language === 'fr' ? 'Achetez des cheveux naturels humains en Europe' : language === 'it' ? 'Compra capelli naturali umani in Europa' : 'Buy Natural Human Hair in Europe'}
+            {language === 'fr' ? 'Achetez des cheveux naturels humains en Europe' : language === 'it' ? 'Compra capelli naturali umani in Europa' : language === 'es' ? 'Compra cabello natural humano en Europa' : 'Buy Natural Human Hair in Europe'}
           </h1>
 
           <p className="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed mb-3">
@@ -467,6 +601,9 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
             ) : language === 'it' ? (
               <>Prezzi diretti tra privati. Capelli grezzi, non trattati. La più grande selezione di{' '}
               <strong>capelli naturali umani</strong> in Europa.</>
+            ) : language === 'es' ? (
+              <>Precios directos entre particulares. Cabello natural, sin tratar. La mayor selección de{' '}
+              <strong>cabello natural humano</strong> en Europa.</>
             ) : (
               <>Direct prices between individuals. Raw, untreated hair. The largest selection of{' '}
               <strong>natural human hair</strong> in Europe.</>
@@ -477,6 +614,8 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               ? "Parcourez des centaines d'annonces vérifiées. Achetez en toute confiance grâce au paiement sécurisé Stripe et à notre programme acheteur."
               : language === 'it'
               ? "Sfoglia centinaia di annunci verificati. Acquista con fiducia grazie al pagamento sicuro Stripe e al nostro programma acquirenti."
+              : language === 'es'
+              ? "Explora cientos de anuncios verificados. Compra con confianza gracias al pago seguro de Stripe y a nuestro programa de protección del comprador."
               : "Browse hundreds of verified listings. Buy with confidence thanks to secure Stripe payment and our buyer protection program."}
           </p>
 
@@ -488,6 +627,8 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
                 ? "Large choix de mèches de cheveux naturels humains européens — Natural Hair Market"
                 : language === 'it'
                 ? "Ampia selezione di ciocche di capelli naturali umani europei — Natural Hair Market"
+                : language === 'es'
+                ? "Amplia selección de mechones de cabello natural humano europeo — Natural Hair Market"
                 : "Large selection of European natural human hair strands — Natural Hair Market"}
               className="w-full h-auto object-cover"
             />
@@ -500,7 +641,7 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-8 py-3.5 rounded-xl transition-colors shadow-sm text-base"
             >
               <Search className="w-5 h-5" />
-              {language === 'fr' ? 'Parcourir les annonces' : language === 'it' ? 'Sfoglia gli annunci' : 'Browse listings'}
+              {language === 'fr' ? 'Parcourir les annonces' : language === 'it' ? 'Sfoglia gli annunci' : language === 'es' ? 'Explorar los anuncios' : 'Browse listings'}
             </button>
             {/* Lien interne 2 */}
             <button
@@ -508,7 +649,7 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               className="inline-flex items-center gap-2 border-2 border-emerald-200 text-emerald-700 font-semibold px-8 py-3.5 rounded-xl hover:bg-emerald-50 transition-colors text-base"
             >
               <ArrowRight className="w-5 h-5" />
-              {language === 'fr' ? 'Créer un compte acheteur' : language === 'it' ? 'Crea un account acquirente' : 'Create a buyer account'}
+              {language === 'fr' ? 'Créer un compte acheteur' : language === 'it' ? 'Crea un account acquirente' : language === 'es' ? 'Crear una cuenta de comprador' : 'Create a buyer account'}
             </button>
           </div>
         </div>
@@ -519,7 +660,7 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
         {/* SECTION 1 — Types de cheveux */}
         <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-8">
           <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-4">
-            {language === 'fr' ? 'Cheveux européens — tous les types disponibles' : language === 'it' ? 'Capelli europei — tutti i tipi disponibili' : 'European hair — all types available'}
+            {language === 'fr' ? 'Cheveux européens — tous les types disponibles' : language === 'it' ? 'Capelli europei — tutti i tipi disponibili' : language === 'es' ? 'Cabello europeo — todos los tipos disponibles' : 'European hair — all types available'}
           </h2>
 
           {/* [PHOTO : collage de différentes textures de cheveux disponibles] */}
@@ -530,6 +671,8 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
                 ? "Mèches de cheveux européens naturels avec étiquettes d'origine sur une table en bois"
                 : language === 'it'
                 ? 'Ciocche di capelli europei naturali con etichette di origine su un tavolo di legno'
+                : language === 'es'
+                ? 'Mechones de cabello europeo natural con etiquetas de origen sobre una mesa de madera'
                 : 'Natural European hair strands with origin labels on a wooden table'}
               className="w-full h-full object-cover"
             />
@@ -544,6 +687,10 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               <>Natural Hair Market propone la più vasta scelta di <strong>capelli naturali umani</strong> in Europa.{' '}
               Trovi <strong>capelli europei</strong> vergini dalle rare tonalità naturali — biondo platino, castano, rosso, grigio argento —{' '}
               Ogni annuncio specifica l'origine, la texture e la condizione esatta del lotto.</>
+            ) : language === 'es' ? (
+              <>Natural Hair Market ofrece la mayor selección de <strong>cabello natural humano</strong> en Europa.{' '}
+              Encontrarás <strong>cabello europeo</strong> virgen en tonos naturales raros — rubio platino, castaño, pelirrojo, gris plateado —{' '}
+              Cada anuncio especifica el origen, la textura y el estado exacto del lote.</>
             ) : (
               <>Natural Hair Market offers the widest selection of <strong>natural human hair</strong> in Europe.{' '}
               You'll find <strong>European virgin hair</strong> in rare natural shades — platinum blonde, chestnut, red, silver gray —{' '}
@@ -565,6 +712,13 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               I capelli ondulati offrono un effetto naturale immediato.{' '}
               I capelli ricci si adattano a tutte le forme del viso.{' '}
               I capelli crespi sono apprezzati per le parrucche su misura.</>
+            ) : language === 'es' ? (
+              <>Comprar <strong>cabello natural</strong> nunca fue tan sencillo.{' '}
+              Filtra por textura para encontrar exactamente lo que necesitas.{' '}
+              El cabello liso es adecuado para las extensiones clásicas.{' '}
+              El cabello ondulado ofrece un acabado natural inmediato.{' '}
+              El cabello rizado se adapta a todas las formas del rostro.{' '}
+              El cabello afro es muy apreciado para las pelucas a medida.</>
             ) : (
               <>Buying <strong>natural hair</strong> has never been easier.{' '}
               Filter by texture to find exactly what you need.{' '}
@@ -581,6 +735,9 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
             ) : language === 'it' ? (
               <>Le lunghezze disponibili coprono ogni esigenza: Molto corte (15–30 cm) — corte (30–40 cm) — medie (40–55 cm) — lunghe (55–70 cm) — molto lunghe (70 cm e oltre).{' '}
               I lotti più grandi raggiungono i 90 cm. Ogni venditore indica la lunghezza esatta con foto a supporto.</>
+            ) : language === 'es' ? (
+              <>Las longitudes disponibles cubren todas las necesidades: Muy cortas (15–30 cm) — cortas (30–40 cm) — medianas (40–55 cm) — largas (55–70 cm) — muy largas (70 cm o más).{' '}
+              Los lotes más grandes alcanzan los 90 cm. Cada vendedor indica la longitud exacta con fotos de apoyo.</>
             ) : (
               <>Available lengths cover all needs: Very short (15–30 cm) — short (30–40 cm) — medium (40–55 cm) — long (55–70 cm) — very long (70 cm and up).{' '}
               The largest lots reach 90 cm. Each seller indicates the exact length with supporting photos.</>
@@ -589,19 +746,19 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
 
           <div className="flex flex-wrap gap-2 text-sm font-medium">
             <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 px-3 py-1.5 rounded-lg">
-              {language === 'fr' ? 'Cheveux lisses' : language === 'it' ? 'Capelli lisci' : 'Straight hair'}
+              {language === 'fr' ? 'Cheveux lisses' : language === 'it' ? 'Capelli lisci' : language === 'es' ? 'Cabello liso' : 'Straight hair'}
             </span>
             <span className="text-gray-400 self-center">—</span>
             <span className="bg-blue-50 text-blue-700 border border-blue-100 px-3 py-1.5 rounded-lg">
-              {language === 'fr' ? 'Cheveux ondulés' : language === 'it' ? 'Capelli ondulati' : 'Wavy hair'}
+              {language === 'fr' ? 'Cheveux ondulés' : language === 'it' ? 'Capelli ondulati' : language === 'es' ? 'Cabello ondulado' : 'Wavy hair'}
             </span>
             <span className="text-gray-400 self-center">—</span>
             <span className="bg-amber-50 text-amber-700 border border-amber-100 px-3 py-1.5 rounded-lg">
-              {language === 'fr' ? 'Cheveux bouclés' : language === 'it' ? 'Capelli ricci' : 'Curly hair'}
+              {language === 'fr' ? 'Cheveux bouclés' : language === 'it' ? 'Capelli ricci' : language === 'es' ? 'Cabello rizado' : 'Curly hair'}
             </span>
             <span className="text-gray-400 self-center">—</span>
             <span className="bg-rose-50 text-rose-700 border border-rose-100 px-3 py-1.5 rounded-lg">
-              {language === 'fr' ? 'Cheveux crépus' : language === 'it' ? 'Capelli crespi' : 'Kinky hair'}
+              {language === 'fr' ? 'Cheveux crépus' : language === 'it' ? 'Capelli crespi' : language === 'es' ? 'Cabello afro' : 'Kinky hair'}
             </span>
           </div>
 
@@ -612,7 +769,7 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               className="inline-flex items-center gap-2 text-emerald-700 font-semibold text-sm hover:underline"
             >
               <Search className="w-4 h-4" />
-              {language === 'fr' ? 'Voir toutes les annonces par texture' : language === 'it' ? 'Vedi tutti gli annunci per texture' : 'See all listings by texture'}
+              {language === 'fr' ? 'Voir toutes les annonces par texture' : language === 'it' ? 'Vedi tutti gli annunci per texture' : language === 'es' ? 'Ver todos los anuncios por textura' : 'See all listings by texture'}
             </button>
           </div>
         </section>
@@ -620,7 +777,7 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
         {/* SECTION 2 — Vendeurs vérifiés */}
         <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-8">
           <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-4">
-            {language === 'fr' ? 'Des vendeurs vérifiés, des cheveux 100 % humains' : language === 'it' ? 'Venditori verificati, capelli 100% umani' : 'Verified sellers, 100% human hair'}
+            {language === 'fr' ? 'Des vendeurs vérifiés, des cheveux 100 % humains' : language === 'it' ? 'Venditori verificati, capelli 100% umani' : language === 'es' ? 'Vendedores verificados, cabello 100 % humano' : 'Verified sellers, 100% human hair'}
           </h2>
 
           {/* [PHOTO : badge/sceau de vérification ou vendeur en action] */}
@@ -631,6 +788,8 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
                 ? 'Vérification humaine, traçabilité et protection acheteur sur Natural Hair Market'
                 : language === 'it'
                 ? "Verifica umana, tracciabilità e protezione dell'acquirente su Natural Hair Market"
+                : language === 'es'
+                ? 'Verificación humana, trazabilidad y protección del comprador en Natural Hair Market'
                 : 'Human verification, traceability and buyer protection on Natural Hair Market'}
               className="w-full h-full object-cover"
             />
@@ -647,6 +806,11 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               Il nostro team verifica la coerenza tra le foto e la descrizione.{' '}
               Gli annunci non conformi vengono rimossi immediatamente.{' '}
               Acquisti sapendo esattamente cosa riceverai.</>
+            ) : language === 'es' ? (
+              <>En este <strong>marketplace de cabello natural</strong>, cada vendedor está identificado y cada anuncio se modera antes de su publicación.{' '}
+              Nuestro equipo comprueba la coherencia entre las fotos y la descripción.{' '}
+              Los anuncios no conformes se retiran de inmediato.{' '}
+              Compras sabiendo exactamente lo que recibirás.</>
             ) : (
               <>On this <strong>natural hair marketplace</strong>, each seller is identified and each listing is moderated before publication.{' '}
               Our team checks the consistency between photos and description.{' '}
@@ -665,6 +829,11 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               Nessun lotto importato in massa. Nessuna fibra sintetica.{' '}
               Ogni ciocca corrisponde a una persona reale, situata in Francia o in Europa.{' '}
               La tracciabilità è totale e verificabile.</>
+            ) : language === 'es' ? (
+              <>El <strong>cabello natural humano</strong> ofrecido procede exclusivamente de particulares que han vendido su propio cabello y de peluquerías.{' '}
+              Ningún lote importado en masa. Ninguna fibra sintética.{' '}
+              Cada mechón corresponde a una persona real, ubicada en Francia o en Europa.{' '}
+              La trazabilidad es total y verificable.</>
             ) : (
               <>The <strong>natural human hair</strong> offered comes exclusively from individuals who sold their own hair and from hair salons.{' '}
               No mass-imported lots. No synthetic fibers.{' '}
@@ -685,6 +854,12 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               Il nostro team esamina la situazione.{' '}
               Il rimborso completo viene attivato se la non conformità è confermata.{' '}
               Non corri alcun rischio.</>
+            ) : language === 'es' ? (
+              <>Nuestro programa de protección del comprador protege cada transacción.{' '}
+              Si el cabello recibido no coincide con el anuncio, abre una disputa dentro de las 72 horas.{' '}
+              Nuestro equipo examina la situación.{' '}
+              El reembolso completo se activa si se confirma la no conformidad.{' '}
+              No corres ningún riesgo.</>
             ) : (
               <>Our buyer protection program protects every transaction.{' '}
               If the received hair does not match the listing, open a dispute within 72 hours.{' '}
@@ -712,7 +887,7 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
         {/* SECTION 3 — Comment acheter */}
         <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-8">
           <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-4">
-            {language === 'fr' ? 'Comment acheter en toute sécurité' : language === 'it' ? 'Come acquistare in tutta sicurezza' : 'How to buy safely'}
+            {language === 'fr' ? 'Comment acheter en toute sécurité' : language === 'it' ? 'Come acquistare in tutta sicurezza' : language === 'es' ? 'Cómo comprar con total seguridad' : 'How to buy safely'}
           </h2>
 
           {/* [PHOTO : illustration du processus d'achat ou colis Colissimo] */}
@@ -723,6 +898,8 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
                 ? "Processus d'achat sécurisé sur Natural Hair Market, livraison Colissimo"
                 : language === 'it'
                 ? 'Processo di acquisto sicuro su Natural Hair Market, spedizione Colissimo'
+                : language === 'es'
+                ? 'Proceso de compra seguro en Natural Hair Market, envío Colissimo'
                 : 'Secure purchase process on Natural Hair Market, Colissimo shipping'}
               className="w-full h-full object-cover"
             />
@@ -737,6 +914,10 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               <>L'<strong>acquisto di capelli naturali europei</strong> su Natural Hair Market si svolge in quattro semplici passi.{' '}
               Ogni passo è pensato per garantire la tua sicurezza e quella del venditore.{' '}
               Nessun anticipo senza protezione. Nessun pagamento fuori dalla piattaforma.</>
+            ) : language === 'es' ? (
+              <>La <strong>compra de cabello natural europeo</strong> en Natural Hair Market se realiza en cuatro pasos sencillos.{' '}
+              Cada paso está diseñado para garantizar tu seguridad y la del vendedor.{' '}
+              Ningún pago por adelantado sin protección. Ningún pago fuera de la plataforma.</>
             ) : (
               <>Buying <strong>European natural hair</strong> on Natural Hair Market takes four simple steps.{' '}
               Each step is designed to guarantee your security and the seller's.{' '}
@@ -764,13 +945,15 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
           </div>
 
           <p className="text-gray-500 text-sm leading-relaxed mb-2">
-            <strong>{language === 'fr' ? 'Modes de livraison disponibles :' : language === 'it' ? 'Metodi di spedizione disponibili :' : 'Available shipping methods:'}</strong>
+            <strong>{language === 'fr' ? 'Modes de livraison disponibles :' : language === 'it' ? 'Metodi di spedizione disponibili :' : language === 'es' ? 'Métodos de envío disponibles:' : 'Available shipping methods:'}</strong>
           </p>
           <p className="text-gray-600 text-sm leading-relaxed mb-5">
             {language === 'fr'
               ? 'Colissimo avec signature — Mondial Relay en point relais — Livraison dans toute l\'Europe'
               : language === 'it'
               ? 'Colissimo con firma — Mondial Relay punto di ritiro — Consegna in tutta Europa'
+              : language === 'es'
+              ? 'Colissimo con firma — Mondial Relay punto de recogida — Entrega en toda Europa'
               : 'Colissimo with signature — Mondial Relay pickup point — Delivery throughout Europe'}
           </p>
 
@@ -780,14 +963,14 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
             className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-xl transition-colors text-sm"
           >
             <Search className="w-4 h-4" />
-            {language === 'fr' ? 'Commencer mon achat cheveux naturels' : language === 'it' ? 'Inizia il mio acquisto di capelli naturali' : 'Start my natural hair purchase'}
+            {language === 'fr' ? 'Commencer mon achat cheveux naturels' : language === 'it' ? 'Inizia il mio acquisto di capelli naturali' : language === 'es' ? 'Comenzar mi compra de cabello natural' : 'Start my natural hair purchase'}
           </button>
         </section>
 
         {/* SECTION 4 — Pourquoi Natural Hair Market */}
         <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-8">
           <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-4">
-            {language === 'fr' ? 'Pourquoi Natural Hair Market plutôt qu\'une boutique classique' : language === 'it' ? 'Perché Natural Hair Market invece di un negozio tradizionale' : 'Why Natural Hair Market over a traditional shop'}
+            {language === 'fr' ? 'Pourquoi Natural Hair Market plutôt qu\'une boutique classique' : language === 'it' ? 'Perché Natural Hair Market invece di un negozio tradizionale' : language === 'es' ? 'Por qué Natural Hair Market en lugar de una tienda tradicional' : 'Why Natural Hair Market over a traditional shop'}
           </h2>
 
           <p className="text-gray-600 leading-relaxed mb-4">
@@ -799,6 +982,10 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               <>I negozi tradizionali e le parruccherie vendono scorte acquistate all'ingrosso, spesso in Asia.{' '}
               L'origine è opaca. I prezzi includono numerosi intermediari.{' '}
               La qualità è variabile e difficile da verificare prima dell'acquisto.</>
+            ) : language === 'es' ? (
+              <>Las tiendas tradicionales y las peluquerías venden stocks comprados al por mayor, a menudo en Asia.{' '}
+              El origen es opaco. Los precios incluyen numerosos intermediarios.{' '}
+              La calidad es variable y difícil de verificar antes de la compra.</>
             ) : (
               <>Traditional shops and wig stores sell bulk-purchased stock, often from Asia.{' '}
               The origin is opaque. Prices include numerous intermediaries.{' '}
@@ -818,6 +1005,12 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               Ogni lotto di <strong>capelli europei</strong> proviene da un venditore privato identificato.{' '}
               Conosci l'origine esatta prima di acquistare.{' '}
               I prezzi sono fissati liberamente dal venditore, senza margini di intermediari.</>
+            ) : language === 'es' ? (
+              <>Natural Hair Market funciona de manera diferente.{' '}
+              Es un <strong>marketplace de cabello natural</strong> de circuito directo.{' '}
+              Cada lote de <strong>cabello europeo</strong> procede de un vendedor particular identificado.{' '}
+              Conoces el origen exacto antes de comprar.{' '}
+              Los precios los fija libremente el vendedor, sin margen de intermediarios.</>
             ) : (
               <>Natural Hair Market works differently.{' '}
               It's a <strong>natural hair marketplace</strong> with direct sourcing.{' '}
@@ -837,6 +1030,11 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               Nessun processo industriale ha degradato la cuticola.{' '}
               Ricevi capelli nel loro stato originale — pronti da tingere, lavorare e integrare.{' '}
               Questo livello di trasparenza è impossibile da trovare in un negozio tradizionale.</>
+            ) : language === 'es' ? (
+              <>El cabello ofrecido es natural y sin tratar.{' '}
+              Ningún proceso industrial ha degradado la cutícula.{' '}
+              Recibes el cabello en su estado original — listo para teñir, trabajar e integrar.{' '}
+              Este nivel de transparencia es imposible de encontrar en una tienda tradicional.</>
             ) : (
               <>The hair offered is raw and untreated.{' '}
               No industrial process has degraded the cuticle.{' '}
@@ -871,14 +1069,14 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
             className="inline-flex items-center gap-2 border-2 border-emerald-200 text-emerald-700 font-semibold px-6 py-2.5 rounded-xl hover:bg-emerald-50 transition-colors text-sm"
           >
             <ArrowRight className="w-4 h-4" />
-            {language === 'fr' ? 'Créer mon compte gratuitement' : language === 'it' ? 'Crea il mio account gratis' : 'Create my account for free'}
+            {language === 'fr' ? 'Créer mon compte gratuitement' : language === 'it' ? 'Crea il mio account gratis' : language === 'es' ? 'Crear mi cuenta gratis' : 'Create my account for free'}
           </button>
         </section>
 
         {/* Témoignages */}
         <section>
           <h2 className="text-xl font-bold text-gray-900 text-center mb-5">
-            {language === 'fr' ? 'Ils ont acheté sur Natural Hair Market' : language === 'it' ? 'Hanno acquistato su Natural Hair Market' : 'They bought on Natural Hair Market'}
+            {language === 'fr' ? 'Ils ont acheté sur Natural Hair Market' : language === 'it' ? 'Hanno acquistato su Natural Hair Market' : language === 'es' ? 'Han comprado en Natural Hair Market' : 'They bought on Natural Hair Market'}
           </h2>
           <div className="grid sm:grid-cols-3 gap-4">
             {testimonials.map((t) => (
@@ -904,7 +1102,7 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
           <div className="flex items-center gap-3 mb-4">
             <MapPin className="w-6 h-6 text-emerald-600 flex-shrink-0" />
             <h2 className="text-xl font-bold text-gray-900">
-              {language === 'fr' ? 'Disponible partout en France et en Europe' : language === 'it' ? 'Disponibile in tutta la Francia e in Europa' : 'Available throughout France and Europe'}
+              {language === 'fr' ? 'Disponible partout en France et en Europe' : language === 'it' ? 'Disponibile in tutta la Francia e in Europa' : language === 'es' ? 'Disponible en toda Francia y en Europa' : 'Available throughout France and Europe'}
             </h2>
           </div>
           <p className="text-gray-600 text-sm leading-relaxed mb-3">
@@ -916,6 +1114,10 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               <>I nostri venditori hanno sede principalmente in <strong>Francia</strong>, in Belgio, in Svizzera e in altri paesi europei.{' '}
               La consegna verso tutti i paesi dell'Unione Europea è disponibile.{' '}
               Ogni spedizione viene effettuata con firma obbligatoria.</>
+            ) : language === 'es' ? (
+              <>Nuestros vendedores están establecidos principalmente en <strong>Francia</strong>, Bélgica, Suiza y otros países europeos.{' '}
+              La entrega a todos los países de la Unión Europea está disponible.{' '}
+              Cada envío se realiza con firma obligatoria.</>
             ) : (
               <>Our sellers are mainly based in <strong>France</strong>, Belgium, Switzerland and other European countries.{' '}
               Delivery to all European Union countries is available.{' '}
@@ -927,6 +1129,8 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               ? 'Colissimo — Mondial Relay — Livraison internationale Europe'
               : language === 'it'
               ? 'Colissimo — Mondial Relay — Consegna internazionale Europa'
+              : language === 'es'
+              ? 'Colissimo — Mondial Relay — Entrega internacional Europa'
               : 'Colissimo — Mondial Relay — International Europe delivery'}
           </p>
           <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-100 rounded-xl p-4">
@@ -936,6 +1140,8 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
                 ? 'Expédition sécurisée · Signature obligatoire · Suivi en temps réel'
                 : language === 'it'
                 ? 'Spedizione sicura · Firma obbligatoria · Tracciamento in tempo reale'
+                : language === 'es'
+                ? 'Envío seguro · Firma obligatoria · Seguimiento en tiempo real'
                 : 'Secure shipping · Mandatory signature · Real-time tracking'}
             </p>
           </div>
@@ -944,13 +1150,15 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
         {/* SECTION 5 — FAQ avec schema.org */}
         <section itemScope itemType="https://schema.org/FAQPage">
           <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            {language === 'fr' ? 'Questions fréquentes' : language === 'it' ? 'Domande frequenti' : 'Frequently Asked Questions'}
+            {language === 'fr' ? 'Questions fréquentes' : language === 'it' ? 'Domande frequenti' : language === 'es' ? 'Preguntas frecuentes' : 'Frequently Asked Questions'}
           </h2>
           <p className="text-gray-500 text-sm mb-6">
             {language === 'fr' ? (
               <>Tout ce que vous devez savoir avant votre <strong>achat cheveux naturels européens</strong>.</>
             ) : language === 'it' ? (
               <>Tutto ciò che devi sapere prima del tuo <strong>acquisto di capelli naturali europei</strong>.</>
+            ) : language === 'es' ? (
+              <>Todo lo que necesitas saber antes de tu <strong>compra de cabello natural europeo</strong>.</>
             ) : (
               <>Everything you need to know before your <strong>European natural hair purchase</strong>.</>
             )}
@@ -993,13 +1201,15 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
             <Search className="w-7 h-7 text-white" />
           </div>
           <h2 className="text-2xl font-bold mb-3">
-            {language === 'fr' ? 'Prêt à acheter des cheveux naturels européens ?' : language === 'it' ? 'Pronto ad acquistare capelli naturali europei?' : 'Ready to buy European natural hair?'}
+            {language === 'fr' ? 'Prêt à acheter des cheveux naturels européens ?' : language === 'it' ? 'Pronto ad acquistare capelli naturali europei?' : language === 'es' ? '¿Listo para comprar cabello natural europeo?' : 'Ready to buy European natural hair?'}
           </h2>
           <p className="text-emerald-100 mb-6 max-w-md mx-auto leading-relaxed text-sm">
             {language === 'fr'
               ? "Des stocks disponibles en permanence. Des vendeurs vérifiés. Une livraison sécurisée. Rejoignez les acheteurs professionnels et particuliers qui font confiance à Natural Hair Market."
               : language === 'it'
               ? "Scorte disponibili tutto l'anno. Venditori verificati. Consegna sicura. Unisciti agli acquirenti professionisti e privati che si affidano a Natural Hair Market."
+              : language === 'es'
+              ? "Stocks disponibles todo el año. Vendedores verificados. Entrega segura. Únete a los compradores profesionales y particulares que confían en Natural Hair Market."
               : "Stocks available year-round. Verified sellers. Secure delivery. Join the professional and individual buyers who trust Natural Hair Market."}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -1009,7 +1219,7 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               className="inline-flex items-center justify-center gap-2 bg-white text-emerald-700 font-semibold px-7 py-3 rounded-xl hover:bg-emerald-50 transition-colors shadow-sm text-sm"
             >
               <Search className="w-4 h-4" />
-              {language === 'fr' ? 'Voir les annonces disponibles' : language === 'it' ? 'Vedi gli annunci disponibili' : 'See available listings'}
+              {language === 'fr' ? 'Voir les annonces disponibles' : language === 'it' ? 'Vedi gli annunci disponibili' : language === 'es' ? 'Ver los anuncios disponibles' : 'See available listings'}
             </button>
             {/* Lien interne 7 */}
             <button
@@ -1017,7 +1227,7 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               className="inline-flex items-center justify-center gap-2 border-2 border-white/40 text-white font-semibold px-7 py-3 rounded-xl hover:bg-white/10 transition-colors text-sm"
             >
               <ArrowRight className="w-4 h-4" />
-              {language === 'fr' ? 'Créer mon compte gratuitement' : language === 'it' ? 'Crea il mio account gratis' : 'Create my account for free'}
+              {language === 'fr' ? 'Créer mon compte gratuitement' : language === 'it' ? 'Crea il mio account gratis' : language === 'es' ? 'Crear mi cuenta gratis' : 'Create my account for free'}
             </button>
           </div>
           <p className="text-emerald-200 text-xs mt-4">
@@ -1025,6 +1235,8 @@ export function BuyEuropeanHair({ onGoToMarketplace, onSignUp }: BuyEuropeanHair
               ? 'Achat cheveux naturels sécurisé · Traçabilité garantie · Livraison Colissimo ou Mondial Relay'
               : language === 'it'
               ? 'Acquisto di capelli naturali sicuro · Tracciabilità garantita · Spedizione Colissimo o Mondial Relay'
+              : language === 'es'
+              ? 'Compra de cabello natural segura · Trazabilidad garantizada · Entrega Colissimo o Mondial Relay'
               : 'Secure natural hair purchase · Guaranteed traceability · Colissimo or Mondial Relay shipping'}
           </p>
         </section>
