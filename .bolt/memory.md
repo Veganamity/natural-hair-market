@@ -25,7 +25,8 @@
 - Numérotation de facture à la volée `FAC-AAAAMM-XXXXXXXX` — non conforme au droit français ; NaturalHairMarket désigné émetteur.
 - Commission 10 % via Stripe Connect ; pas de facture de commission séparée ; pas de parcours distinct particulier/pro.
 - **Aucune messagerie acheteur–vendeur** : choix produit délibéré.
-- **i18n** : FR, EN et IT complètes côté interface (750 textes chacune). Pages SEO pré-rendues : 4 anglaises (`/en`, `/en/marketplace`, `/en/sell-your-hair`, `/en/buy-european-hair`) et 4 italiennes (`/it`, `/it/marketplace`, `/it/vendi-i-tuoi-capelli`, `/it/compra-capelli-europei`) avec hreflang croisé à 3 langues (fr/en/it/x-default), routage généralisé par langue (plus de `EN_PATHS` dupliqué), sitemaps statique + dynamique mis à jour et redéployés, langues déclarées dans index.html. Italien naturel validé dans le pré-rendu. Pages légales et admin restent en français (même périmètre pour EN/IT). DE et ES partielles (~201 lignes) avec repli français ; drapeaux dans le sélecteur desktop/mobile. Build validé.
+- **Pays des annonces restreint à l'Europe** (traçabilité vendeur exigée) : option « Autre » retirée des formulaires de création et modification d'annonce, ainsi que les pays non européens (Inde, Chine, Brésil). Suisse incluse dans la liste.
+- **i18n** : FR, EN et IT complètes côté interface (750 textes chacune). Pages SEO pré-rendues : 4 anglaises (`/en`, `/en/marketplace`, `/en/sell-your-hair`, `/en/buy-european-hair`) et 4 italiennes (`/it`, `/it/marketplace`, `/it/vendi-i-tuoi-capelli`, `/it/compra-capelli-europei`) avec hreflang croisé à 3 langues (fr/en/it/x-default), routage généralisé par langue, sitemaps statique + dynamique mis à jour, langues déclarées dans index.html. Pages légales et admin restent en français. DE et ES partielles (~201 lignes) avec repli français ; drapeaux dans le sélecteur desktop/mobile.
 - Transferts hors EEE : Google et Stripe (USA, clauses contractuelles types à documenter) ; Supabase/SendCloud en Europe (région à confirmer).
 - **Sécurité contre-offre — faille corrigée** : écriture par colonne, fonctions dédiées en base vendeur/acheteur, montant verrouillé côté plateforme, anti-fraude imposant une contre-offre strictement inférieure au prix de l'annonce, acheteur seul habilité à répondre. Fonction d'accusé de lecture vendeur ajoutée.
 - Campagne d'excuses terminée, zéro doublon (quota Resend réinitialisé, registre anti-doublon).
@@ -33,6 +34,7 @@
 
 ## Open questions & assumptions
 
+- **4 annonces existantes hors Europe** (3 « Autre », 1 « Chine ») créées avant la restriction : décision utilisateur en attente — laisser expirer, passer en inactive, ou corriger le pays si la vraie provenance est connue.
 - Rôle juridique exact de NaturalHairMarket (mandataire, intermédiaire, revendeur ?) : conditionne émetteur légal et TVA.
 - Fiabilité fiscale de `is_certified_salon` ; règles de livraison, remboursement partiel, annulation à documenter.
 - Conservation/inaltérabilité des factures ; calendrier facturation électronique française à valider avec un expert-comptable.
