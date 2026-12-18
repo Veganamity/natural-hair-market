@@ -121,10 +121,7 @@ export function OffersView() {
       .map(offer => offer.id);
 
     if (unreadOfferIds.length > 0) {
-      await supabase
-        .from('offers')
-        .update({ seller_read: true } as any)
-        .in('id', unreadOfferIds);
+      await (supabase.rpc as any)('mark_seller_offers_read', { p_offer_ids: unreadOfferIds });
     }
   };
 
@@ -174,16 +171,12 @@ export function OffersView() {
   };
 
   const handleAcceptOffer = async (offerId: string) => {
-    const { error } = await supabase
-      .from('offers')
-      .update({
-        status: 'accepted',
-        updated_at: new Date().toISOString(),
-        buyer_read_status: false
-      })
-      .eq('id', offerId);
+    const { data, error } = await (supabase.rpc as any)('seller_respond_offer', {
+      p_offer_id: offerId,
+      p_action: 'accept',
+    });
 
-    if (!error) {
+    if (!error && data?.success) {
       sendBuyerOfferNotification(offerId, 'accepted');
       alert(t('offers.offerAccepted'));
       fetchOffers();
@@ -191,16 +184,12 @@ export function OffersView() {
   };
 
   const handleRejectOffer = async (offerId: string) => {
-    const { error } = await supabase
-      .from('offers')
-      .update({
-        status: 'rejected',
-        updated_at: new Date().toISOString(),
-        buyer_read_status: false
-      })
-      .eq('id', offerId);
+    const { data, error } = await (supabase.rpc as any)('seller_respond_offer', {
+      p_offer_id: offerId,
+      p_action: 'reject',
+    });
 
-    if (!error) {
+    if (!error && data?.success) {
       sendBuyerOfferNotification(offerId, 'rejected');
       alert(t('offers.offerRejected'));
       fetchOffers();
@@ -215,19 +204,14 @@ export function OffersView() {
     }
     setCounterLoading(true);
     try {
-      const { error } = await supabase
-        .from('offers')
-        .update({
-          status: 'countered',
-          counter_amount: amount,
-          countered_at: new Date().toISOString(),
-          buyer_counter_read: false,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', offerId)
-        .eq('status', 'pending');
+      const { data, error } = await (supabase.rpc as any)('seller_counter_offer', {
+        p_offer_id: offerId,
+        p_amount: amount,
+        p_message: null,
+      });
 
       if (error) throw error;
+      if (!data?.success) throw new Error('unexpected response');
 
       sendBuyerOfferNotification(offerId, 'countered');
       alert(t('offers.counterSent'));
@@ -260,12 +244,11 @@ export function OffersView() {
   };
 
   const handleWithdrawOffer = async (offerId: string) => {
-    const { error } = await supabase
-      .from('offers')
-      .update({ status: 'withdrawn', updated_at: new Date().toISOString() })
-      .eq('id', offerId);
+    const { data, error } = await (supabase.rpc as any)('buyer_withdraw_offer', {
+      p_offer_id: offerId,
+    });
 
-    if (!error) {
+    if (!error && data?.success) {
       alert(t('offers.offerWithdrawn'));
       fetchOffers();
     }
