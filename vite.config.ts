@@ -12,6 +12,9 @@ interface StaticPage {
   enPath?: string;
   enTitle?: string;
   enDescription?: string;
+  itPath?: string;
+  itTitle?: string;
+  itDescription?: string;
 }
 
 const STATIC_PAGES: StaticPage[] = [
@@ -22,6 +25,9 @@ const STATIC_PAGES: StaticPage[] = [
     enPath: '/en',
     enTitle: 'Buy & Sell Natural Human Hair in Europe | Natural Hair Market',
     enDescription: 'Buy natural human hair from verified European sellers, or sell your own hair safely. Secure Stripe payments, tracked shipping across Europe.',
+    itPath: '/it',
+    itTitle: 'Compra e Vendi Capelli Naturali in Europa | Natural Hair Market',
+    itDescription: 'Compra capelli umani naturali da venditori europei verificati, o vendi i tuoi capelli in sicurezza. Pagamenti Stripe sicuri, spedizioni tracciate in tutta Europa.',
   },
   {
     path: '/marketplace',
@@ -30,6 +36,9 @@ const STATIC_PAGES: StaticPage[] = [
     enPath: '/en/marketplace',
     enTitle: 'Natural Hair for Sale in Europe | Natural Hair Market',
     enDescription: 'Browse hundreds of natural human hair listings in Europe: blonde, brown, dark. Virgin, colored or treated hair from 15 cm. Secure payment.',
+    itPath: '/it/marketplace',
+    itTitle: 'Capelli Naturali in Vendita in Europa | Natural Hair Market',
+    itDescription: 'Sfoglia centinaia di annunci di capelli umani naturali in vendita in Europa: biondi, castani, bruni. Capelli vergini, tinti o trattati da 15 cm. Pagamento sicuro.',
   },
   {
     path: '/vendre-mes-cheveux',
@@ -38,6 +47,9 @@ const STATIC_PAGES: StaticPage[] = [
     enPath: '/en/sell-your-hair',
     enTitle: 'Sell Your Natural Hair | Natural Hair Market',
     enDescription: "Sell your natural hair safely and get paid securely. Estimate your hair's value and list it for free. Minimum length 15 cm.",
+    itPath: '/it/vendi-i-tuoi-capelli',
+    itTitle: 'Vendi i Tuoi Capelli Naturali | Natural Hair Market',
+    itDescription: 'Vendi i tuoi capelli naturali in sicurezza e ricevi il pagamento in modo protetto. Stima il valore dei tuoi capelli e pubblichi l\'annuncio gratis. Lunghezza minima 15 cm.',
   },
   {
     path: '/sell-my-hair',
@@ -51,6 +63,9 @@ const STATIC_PAGES: StaticPage[] = [
     enPath: '/en/buy-european-hair',
     enTitle: 'Buy European Natural Hair | Natural Hair Market',
     enDescription: 'Buy European natural human hair directly from verified sellers. Virgin, colored, straight or curly hair. Secure payment, tracked delivery across Europe.',
+    itPath: '/it/compra-capelli-europei',
+    itTitle: 'Compra Capelli Naturali Europei | Natural Hair Market',
+    itDescription: 'Acquista capelli umani naturali europei direttamente da venditori verificati. Capelli vergini, tinti, lisci o ricci. Pagamento sicuro, consegna tracciata in tutta Europa.',
   },
   {
     path: '/faq',
@@ -159,8 +174,51 @@ const EN_SHELL_FOOTER = `<footer>
           <a href="/privacy">Privacy</a>
         </footer>`;
 
-function hreflangLinks(frPath: string, enPath: string): string {
-  return `\n    <link rel="alternate" hreflang="fr" href="${BASE_URL}${frPath}" />\n    <link rel="alternate" hreflang="en" href="${BASE_URL}${enPath}" />\n    <link rel="alternate" hreflang="x-default" href="${BASE_URL}${frPath}" />`;
+const IT_SHELL_MAIN = `<main>
+          <h1>Compra e vendi <span>capelli naturali</span> in tutta Europa</h1>
+          <p class="lead">
+            Sei un privato o un salone? Vendi i tuoi capelli naturali al miglior prezzo.
+            Sei un parrucchiere, un professionista delle extension o un privato? Trova capelli di alta qualità direttamente dai venditori verificati.
+          </p>
+          <a class="cta" href="/it/marketplace">Sfoglia gli annunci</a>
+          <a class="cta-outline" href="/it/vendi-i-tuoi-capelli">Vendi i tuoi capelli</a>
+
+          <div class="features">
+            <div class="feature">
+              <h2>Acquisto sicuro</h2>
+              <p>Pagamento protetto, rimborso garantito in caso di problemi. Compra con fiducia.</p>
+            </div>
+            <div class="feature">
+              <h2>Capelli 100% naturali</h2>
+              <p>Ogni annuncio è verificato dal nostro team. Capelli umani non trattati, da 15 cm.</p>
+            </div>
+            <div class="feature">
+              <h2>Venditori privati e saloni</h2>
+              <p>Privati, saloni certificati e professionisti delle extension — un unico posto per trovare ciò che cerchi.</p>
+            </div>
+            <div class="feature">
+              <h2>Consegna in tutta Europa</h2>
+              <p>Spedizione tracciata per ogni ordine, firma obbligatoria alla consegna.</p>
+            </div>
+          </div>
+        </main>`;
+
+const IT_SHELL_FOOTER = `<footer>
+          <a href="/it/marketplace">Marketplace</a>
+          <a href="/it/vendi-i-tuoi-capelli">Vendi i tuoi capelli</a>
+          <a href="/it/compra-capelli-europei">Compra capelli europei</a>
+          <a href="/faq">FAQ</a>
+          <a href="/about">Chi siamo</a>
+          <a href="/terms">Termini</a>
+          <a href="/privacy">Privacy</a>
+        </footer>`;
+
+function hreflangLinks(frPath: string, paths: { en?: string; it?: string }): string {
+  let links = `\n    <link rel="alternate" hreflang="fr" href="${BASE_URL}${frPath}" />`;
+  if (paths.en) links += `\n    <link rel="alternate" hreflang="en" href="${BASE_URL}${paths.en}" />`;
+  if (paths.it) links += `\n    <link rel="alternate" hreflang="it" href="${BASE_URL}${paths.it}" />`;
+  links += `\n    <link rel="alternate" hreflang="x-default" href="${BASE_URL}${frPath}" />`;
+  return links;
 }
 
 function prerenderRoutesPlugin(): Plugin {
@@ -196,42 +254,67 @@ function prerenderRoutesPlugin(): Plugin {
           .replace(/(<link[^>]*id="canonical-url"[^>]*href=")[^"]*(")/,  `$1${BASE_URL}${page.path}$2`)
           .replace(/(<link[^>]*href=")[^"]*("[^>]*id="canonical-url")/,  `$1${BASE_URL}${page.path}$2`);
 
-        if (page.enPath && page.enTitle && page.enDescription) {
-          html = html.replace(/(<link[^>]*id="canonical-url"[^>]*>)/, `$1${hreflangLinks(page.path, page.enPath)}`);
+        const hasAlternates = page.enPath || page.itPath;
+
+        if (hasAlternates) {
+          html = html.replace(/(<link[^>]*id="canonical-url"[^>]*>)/, `$1${hreflangLinks(page.path, { en: page.enPath, it: page.itPath })}`);
         }
 
         writeFileSync(join(dir, 'index.html'), html);
         rendered++;
 
-        // Version anglaise (pages d'acquisition clés uniquement)
-        if (page.enPath && page.enTitle && page.enDescription) {
-          const enSegments = page.enPath.split('/').filter(Boolean);
-          const enDir = join(distDir, ...enSegments);
-          mkdirSync(enDir, { recursive: true });
+        const localizedVersions = [
+          {
+            path: page.enPath,
+            title: page.enTitle,
+            description: page.enDescription,
+            lang: 'en',
+            locale: 'en_US',
+            shellMain: EN_SHELL_MAIN,
+            shellFooter: EN_SHELL_FOOTER,
+          },
+          {
+            path: page.itPath,
+            title: page.itTitle,
+            description: page.itDescription,
+            lang: 'it',
+            locale: 'it_IT',
+            shellMain: IT_SHELL_MAIN,
+            shellFooter: IT_SHELL_FOOTER,
+          },
+        ];
 
-          const enEscapedTitle = page.enTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          const enEscapedDesc = page.enDescription.replace(/"/g, '&quot;');
+        // Versions anglaise et italienne (pages d'acquisition clés uniquement)
+        for (const lv of localizedVersions) {
+          if (!lv.path || !lv.title || !lv.description) continue;
 
-          let enHtml = baseHtml
-            .replace(/<html lang="fr">/, '<html lang="en">')
-            .replace(/<title>[^<]*<\/title>/, `<title>${enEscapedTitle}</title>`)
-            .replace(/(<meta id="meta-description"[^>]*content=")[^"]*(")/,  `$1${enEscapedDesc}$2`)
-            .replace(/(<meta id="og-title"[^>]*content=")[^"]*(")/,  `$1${enEscapedTitle}$2`)
-            .replace(/(<meta id="og-description"[^>]*content=")[^"]*(")/,  `$1${enEscapedDesc}$2`)
-            .replace(/(<meta id="og-url"[^>]*content=")[^"]*(")/,  `$1${BASE_URL}${page.enPath}$2`)
-            .replace(/<meta property="og:locale" content="fr_FR" \/>/, '<meta property="og:locale" content="en_US" />')
-            .replace(/(<link[^>]*id="canonical-url"[^>]*href=")[^"]*(")/,  `$1${BASE_URL}${page.enPath}$2`)
-            .replace(/(<link[^>]*href=")[^"]*("[^>]*id="canonical-url")/,  `$1${BASE_URL}${page.enPath}$2`)
-            .replace(/(<link[^>]*id="canonical-url"[^>]*>)/, `$1${hreflangLinks(page.path, page.enPath)}`)
-            .replace(/<main>[\s\S]*?<\/main>/, EN_SHELL_MAIN)
-            .replace(/<footer>[\s\S]*?<\/footer>/, EN_SHELL_FOOTER);
+          const segments = lv.path.split('/').filter(Boolean);
+          const lvDir = join(distDir, ...segments);
+          mkdirSync(lvDir, { recursive: true });
 
-          writeFileSync(join(enDir, 'index.html'), enHtml);
+          const escapedTitle = lv.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const escapedDesc = lv.description.replace(/"/g, '&quot;');
+
+          let lvHtml = baseHtml
+            .replace(/<html lang="fr">/, `<html lang="${lv.lang}">`)
+            .replace(/<title>[^<]*<\/title>/, `<title>${escapedTitle}</title>`)
+            .replace(/(<meta id="meta-description"[^>]*content=")[^"]*(")/,  `$1${escapedDesc}$2`)
+            .replace(/(<meta id="og-title"[^>]*content=")[^"]*(")/,  `$1${escapedTitle}$2`)
+            .replace(/(<meta id="og-description"[^>]*content=")[^"]*(")/,  `$1${escapedDesc}$2`)
+            .replace(/(<meta id="og-url"[^>]*content=")[^"]*(")/,  `$1${BASE_URL}${lv.path}$2`)
+            .replace(/<meta property="og:locale" content="fr_FR" \/>/, `<meta property="og:locale" content="${lv.locale}" />`)
+            .replace(/(<link[^>]*id="canonical-url"[^>]*href=")[^"]*(")/,  `$1${BASE_URL}${lv.path}$2`)
+            .replace(/(<link[^>]*href=")[^"]*("[^>]*id="canonical-url")/,  `$1${BASE_URL}${lv.path}$2`)
+            .replace(/(<link[^>]*id="canonical-url"[^>]*>)/, `$1${hreflangLinks(page.path, { en: page.enPath, it: page.itPath })}`)
+            .replace(/<main>[\s\S]*?<\/main>/, lv.shellMain)
+            .replace(/<footer>[\s\S]*?<\/footer>/, lv.shellFooter);
+
+          writeFileSync(join(lvDir, 'index.html'), lvHtml);
           rendered++;
         }
       }
 
-      console.log(`\n✓ Pre-rendered ${rendered} static routes for SEO (FR + EN)\n`);
+      console.log(`\n✓ Pre-rendered ${rendered} static routes for SEO (FR + EN + IT)\n`);
     },
   };
 }

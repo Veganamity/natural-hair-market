@@ -87,15 +87,28 @@ const PATH_TO_VIEW: Record<string, string> = {
   '/seller-store': 'seller-store',
   '/partenaires': 'partners',
   '/achat-cheveux-naturels-europeens': 'buy-european-hair',
-  // Pages anglaises (SEO) → mêmes vues, langue forcée plus bas
+  // Pages anglaises et italiennes (SEO) → mêmes vues, langue forcée plus bas
   '/en': 'landing',
   '/en/marketplace': 'marketplace',
   '/en/sell-your-hair': 'sell-my-hair',
   '/en/buy-european-hair': 'buy-european-hair',
+  '/it': 'landing',
+  '/it/marketplace': 'marketplace',
+  '/it/vendi-i-tuoi-capelli': 'sell-my-hair',
+  '/it/compra-capelli-europei': 'buy-european-hair',
 };
 
-// Adresses anglaises pré-écrites pour le SEO : la langue anglaise est forcée à l'arrivée
-const EN_PATHS = new Set(['/en', '/en/marketplace', '/en/sell-your-hair', '/en/buy-european-hair']);
+// Préfixes d'URL par langue (SEO) : la langue correspondante est forcée à l'arrivée
+const LANGUAGE_PATHS: Record<string, 'en' | 'it'> = {
+  '/en': 'en',
+  '/en/marketplace': 'en',
+  '/en/sell-your-hair': 'en',
+  '/en/buy-european-hair': 'en',
+  '/it': 'it',
+  '/it/marketplace': 'it',
+  '/it/vendi-i-tuoi-capelli': 'it',
+  '/it/compra-capelli-europei': 'it',
+};
 
 // Mapping view → URL canonique
 const VIEW_TO_PATH: Record<string, string> = {
@@ -158,10 +171,11 @@ function getInitialView(): ViewName {
 function AppContent() {
   const { user, profile, loading, signOut } = useAuth();
   const { t, language, setLanguage } = useLanguage();
-  // Si le visiteur arrive sur une URL anglaise (SEO), on force l'anglais une seule fois
+  // Si le visiteur arrive sur une URL anglaise ou italienne (SEO), on force la langue une seule fois
   useEffect(() => {
-    if (EN_PATHS.has(normalizePath(window.location.pathname)) && language !== 'en') {
-      setLanguage('en');
+    const pathLang = LANGUAGE_PATHS[normalizePath(window.location.pathname)];
+    if (pathLang && language !== pathLang) {
+      setLanguage(pathLang);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -328,8 +342,8 @@ function AppContent() {
     let path: string;
     if (currentView === 'listing-page' && window.location.pathname.startsWith('/annonce/')) {
       path = window.location.pathname;
-    } else if (EN_PATHS.has(normalizePath(window.location.pathname))) {
-      // Sur une URL anglaise, on ne réécrit pas l'adresse (canonical déjà correct côté statique)
+    } else if (LANGUAGE_PATHS[normalizePath(window.location.pathname)]) {
+      // Sur une URL de langue (EN/IT), on ne réécrit pas l'adresse (canonical déjà correct côté statique)
       path = normalizePath(window.location.pathname);
     } else {
       path = VIEW_TO_PATH[currentView] ?? `/${currentView}`;

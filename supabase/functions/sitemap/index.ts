@@ -21,16 +21,16 @@ const STATIC_PAGES = [
   { loc: "/politique-cookies", priority: "0.4", changefreq: "yearly" },
 ];
 
-// Paires linguistiques FR/EN pour les pages d'acquisition clés
-const EN_ALTERNATES: Record<string, string> = {
-  "/": "/en",
-  "/marketplace": "/en/marketplace",
-  "/vendre-mes-cheveux": "/en/sell-your-hair",
-  "/achat-cheveux-naturels-europeens": "/en/buy-european-hair",
+// Paires linguistiques FR/EN/IT pour les pages d'acquisition clés
+const LANGUAGE_ALTERNATES: Record<string, { en: string; it: string }> = {
+  "/": { en: "/en", it: "/it" },
+  "/marketplace": { en: "/en/marketplace", it: "/it/marketplace" },
+  "/vendre-mes-cheveux": { en: "/en/sell-your-hair", it: "/it/vendi-i-tuoi-capelli" },
+  "/achat-cheveux-naturels-europeens": { en: "/en/buy-european-hair", it: "/it/compra-capelli-europei" },
 };
 
-function hreflangLinks(frPath: string, enPath: string): string {
-  return `\n    <xhtml:link rel="alternate" hreflang="fr" href="${escapeXml(SITE_URL + frPath)}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(SITE_URL + enPath)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(SITE_URL + frPath)}"/>`;
+function hreflangLinks(frPath: string, paths: { en: string; it: string }): string {
+  return `\n    <xhtml:link rel="alternate" hreflang="fr" href="${escapeXml(SITE_URL + frPath)}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(SITE_URL + paths.en)}"/>\n    <xhtml:link rel="alternate" hreflang="it" href="${escapeXml(SITE_URL + paths.it)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(SITE_URL + frPath)}"/>`;
 }
 
 function slugify(text: string): string {
@@ -87,8 +87,8 @@ Deno.serve(async (_req: Request) => {
 
     const staticUrls = STATIC_PAGES.map(
       (page) => {
-        const enPath = EN_ALTERNATES[page.loc];
-        const alternates = enPath ? hreflangLinks(page.loc, enPath) : "";
+        const paths = LANGUAGE_ALTERNATES[page.loc];
+        const alternates = paths ? hreflangLinks(page.loc, paths) : "";
         return `
   <url>
     <loc>${escapeXml(SITE_URL + page.loc)}</loc>${alternates}
@@ -99,15 +99,20 @@ Deno.serve(async (_req: Request) => {
       }
     ).join("");
 
-    const enStaticUrls = Object.entries(EN_ALTERNATES).map(
-      ([frPath, enPath]) => `
+    const localizedUrls = Object.entries(LANGUAGE_ALTERNATES)
+      .flatMap(([frPath, paths]) => [
+        { lang: 'en', path: paths.en, frPath },
+        { lang: 'it', path: paths.it, frPath },
+      ])
+      .map(
+        ({ path }) => `
   <url>
-    <loc>${escapeXml(SITE_URL + enPath)}</loc>${hreflangLinks(frPath, enPath)}
+    <loc>${escapeXml(SITE_URL + path)}</loc>${hreflangLinks(frPath, paths)}
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>`
-    ).join("");
+      ).join("");
 
     const listingUrls = (listings ?? []).map((listing) => {
       const lastmod = listing.updated_at
@@ -128,7 +133,7 @@ Deno.serve(async (_req: Request) => {
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${staticUrls}
-${enStaticUrls}
+${localizedUrls}
 ${listingUrls}
 </urlset>`;
 
