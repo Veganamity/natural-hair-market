@@ -4,7 +4,7 @@
 
 - NaturalHairMarket : marketplace de cheveux naturels mettant en relation acheteurs et vendeurs particuliers ou salons professionnels.
 - Paiements marketplace (Stripe Connect), transferts vendeurs, commissions, documents de transaction, emails transactionnels via Resend.
-- Frontend Vite/React/TypeScript/Tailwind (Bolt), backend Supabase, hébergement OVH (config Netlify). ~418 utilisateurs.
+- Frontend Vite/React/TypeScript/Tailwind (Bolt), backend Supabase, hébergement OVH (config Netlify). ~427 profils avec e-mail.
 
 ## Brand personality & voice
 
@@ -25,21 +25,22 @@
 - Numérotation de facture à la volée `FAC-AAAAMM-XXXXXXXX` — non conforme au droit français ; NaturalHairMarket désigné émetteur.
 - Commission 10 % via Stripe Connect ; pas de facture de commission séparée ; pas de parcours distinct particulier/pro.
 - **Aucune messagerie acheteur–vendeur** : choix produit délibéré.
-- **SEO anglais — approche partielle validée par l'utilisateur (livré)** : plutôt qu'une traduction intégrale, seules les 4 pages d'acquisition clés ont des URL anglaises pré-rendues : `/en` (accueil), `/en/marketplace`, `/en/sell-your-hair`, `/en/buy-european-hair`. Pages légales, admin et reste du site en français uniquement. Build : 18 pages FR + 4 EN, chacune avec titre/description/canonical propres, marqueur de langue anglaise et triple balise hreflang (FR/EN/défaut) des deux côtés. Sitemap statique et dynamique (fonction déployée) mis à jour avec les paires linguistiques + ajout de la page politique cookies. Visiteurs sur URL anglaise : site directement en anglais. Hébergement vérifié pour servir ces fichiers (fichier de redirections). Indexation Google : délai de quelques semaines, rien à faire côté utilisateur.
+- **SEO anglais — livré** : 4 pages d'acquisition clés avec URL anglaises pré-rendues (`/en`, `/en/marketplace`, `/en/sell-your-hair`, `/en/buy-european-hair`) ; reste du site en français. Build : 18 FR + 4 EN, titres/descriptions/canonical propres, hreflang croisé, sitemaps statique et dynamique mis à jour. Indexation Google : délai de quelques semaines.
 - Audit i18n antérieur : FR et EN complets côté interface (750 textes chacun) ; le SEO était 100 % français avant ce chantier.
 - Transferts hors EEE : Google et Stripe (USA, clauses contractuelles types à documenter) ; Supabase/SendCloud en Europe (région à confirmer).
+- **Sécurité contre-offre — faille corrigée (test réel à deux comptes)** : un vendeur pouvait modifier le montant d'une offre reçue via l'API et l'accepter (politique de mise à jour vendeurs trop large). Correction en profondeur via migration : écriture par colonne, fonctions dédiées en base pour vendeur/acheteur, montant verrouillé côté plateforme, anti-fraude imposant une contre-offre strictement inférieure au prix de l'annonce, acheteur seul habilité à répondre. Attaque rejouée : bloquée. Interface adaptée aux fonctions sécurisées ; fonction ajoutée pour l'accusé de lecture du vendeur. Données et comptes de test nettoyés.
+- **Campagne d'excuses — terminée, zéro doublon** : reprise sur quota Resend réinitialisé, registre anti-doublon vérifié, 427 destinataires servis au total.
 - Priorités restantes : registre de numérotation persistant, factures de commission, coordonnées légales, TVA, avoirs, archivage, e-reporting, réconciliation Stripe.
 
 ## Open questions & assumptions
 
 - Rôle juridique exact de NaturalHairMarket (mandataire, intermédiaire, revendeur ?) : conditionne émetteur légal et TVA.
-- Fiabilité fiscale de `is_certified_salon` ; règles de commission, livraison, remboursement partiel, annulation à documenter.
+- Fiabilité fiscale de `is_certified_salon` ; règles de livraison, remboursement partiel, annulation à documenter.
 - Conservation/inaltérabilité des factures ; calendrier facturation électronique française à valider avec un expert-comptable.
 - Registre des traitements et mentions légales RGPD à compléter ; conformité finale à valider par un juriste.
-- Suivi Stripe : 48 comptes vérifiés (21 actifs, 26 en attente d'action, 1 clé étrangère illisible) ; campagne de rappel Resend envoyée, complétion à surveiller ; surveillance spam Resend.
-- Campagne email d'excuses : envoi séquentiel avec journal anti-doublon en base ; 379 envoyés, 39 en attente (quota Resend atteint) — renvoyer et vérifier zéro doublon.
-- Contre-offre vendeur (prix uniquement, réponse via fonction sécurisée en base, anti-fraude montant) : test réel à deux comptes avant annonce aux vendeurs.
+- Suivi Stripe après resynchronisation : 24 comptes pleinement actifs, 28 en attente d'action vendeur (infos bancaires), 1 compte inaccessible (accès révoqué chez Stripe) à traiter. Nouvelle campagne de rappel Resend aux 28 non envoyée — accord utilisateur requis.
+- Anti-fraude contre-offre : contre-offre strictement inférieure au prix d'annonce imposée par choix ; à surveiller côté UX (le bouton « Accepter » couvre le cas au prix affiché).
 - Vérifier bandeau/centre de préférences en conditions réelles ; durée exacte de la clé `language` à confirmer.
-- Trois erreurs de typage préexistantes (OfferAdmin, OrderAdmin, SellMyHair) hors périmètre cookies.
+- Trois erreurs de typage préexistantes (OfferAdmin, OrderAdmin, SellMyHair) hors périmètre.
 - Confirmer la région Supabase pour l'annonce des transferts de données.
 - Vérifier dans quelques semaines que Google indexe les 4 URL anglaises.
