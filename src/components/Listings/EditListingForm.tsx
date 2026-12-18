@@ -413,6 +413,13 @@ export function EditListingForm({ listing, onClose, onSuccess }: EditListingForm
                   <option value="Russie">Russie</option>
                   <option value="Ukraine">Ukraine</option>
                 </optgroup>
+                <optgroup label={t('countries.asia')}>
+                  <option value="Inde">Inde</option>
+                  <option value="Chine">Chine</option>
+                </optgroup>
+                <optgroup label={t('countries.latam')}>
+                  <option value="Brésil">Brésil</option>
+                </optgroup>
               </select>
             </div>
           </div>
