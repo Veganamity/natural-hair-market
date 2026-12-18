@@ -25,9 +25,9 @@
 - Numérotation de facture à la volée `FAC-AAAAMM-XXXXXXXX` — non conforme au droit français ; NaturalHairMarket désigné émetteur.
 - Commission 10 % via Stripe Connect ; pas de facture de commission séparée ; pas de parcours distinct particulier/pro.
 - **Aucune messagerie acheteur–vendeur** : choix produit délibéré.
-- **i18n** : EN complète côté interface (750 textes) avec 4 pages SEO anglaises pré-rendues (`/en`, `/en/marketplace`, `/en/sell-your-hair`, `/en/buy-european-hair`), hreflang croisé, sitemaps à jour. FR complet. DE, ES et désormais **IT** (ajout récent) partielles (~201 lignes) avec repli français ; drapeau dans le sélecteur desktop/mobile ; aucune page italienne distincte créée. Build validé.
+- **i18n** : FR, EN et IT complètes côté interface (750 textes chacune). Pages SEO pré-rendues : 4 anglaises (`/en`, `/en/marketplace`, `/en/sell-your-hair`, `/en/buy-european-hair`) et 4 italiennes (`/it`, `/it/marketplace`, `/it/vendi-i-tuoi-capelli`, `/it/compra-capelli-europei`) avec hreflang croisé à 3 langues (fr/en/it/x-default), routage généralisé par langue (plus de `EN_PATHS` dupliqué), sitemaps statique + dynamique mis à jour et redéployés, langues déclarées dans index.html. Italien naturel validé dans le pré-rendu. Pages légales et admin restent en français (même périmètre pour EN/IT). DE et ES partielles (~201 lignes) avec repli français ; drapeaux dans le sélecteur desktop/mobile. Build validé.
 - Transferts hors EEE : Google et Stripe (USA, clauses contractuelles types à documenter) ; Supabase/SendCloud en Europe (région à confirmer).
-- **Sécurité contre-offre — faille corrigée** : écriture par colonne, fonctions dédiées en base vendeur/acheteur, montant verrouillé côté plateforme, anti-fraude imposant une contre-offre strictement inférieure au prix de l'annonce, acheteur seul habilité à répondre. Interface adaptée ; fonction d'accusé de lecture vendeur ajoutée.
+- **Sécurité contre-offre — faille corrigée** : écriture par colonne, fonctions dédiées en base vendeur/acheteur, montant verrouillé côté plateforme, anti-fraude imposant une contre-offre strictement inférieure au prix de l'annonce, acheteur seul habilité à répondre. Fonction d'accusé de lecture vendeur ajoutée.
 - Campagne d'excuses terminée, zéro doublon (quota Resend réinitialisé, registre anti-doublon).
 - Priorités restantes : registre de numérotation persistant, factures de commission, coordonnées légales, TVA, avoirs, archivage, e-reporting, réconciliation Stripe.
 
@@ -37,9 +37,9 @@
 - Fiabilité fiscale de `is_certified_salon` ; règles de livraison, remboursement partiel, annulation à documenter.
 - Conservation/inaltérabilité des factures ; calendrier facturation électronique française à valider avec un expert-comptable.
 - Registre des traitements et mentions légales RGPD à compléter ; conformité finale à valider par un juriste.
-- Suivi Stripe : 24 comptes pleinement actifs, 28 en attente d'action vendeur (infos bancaires), 1 compte inaccessible (accès révoqué chez Stripe). Nouvelle campagne de rappel Resend aux 28 non envoyée — accord utilisateur requis.
+- Suivi Stripe : 24 comptes pleinement actifs, 28 en attente d'action vendeur (infos bancaires), 1 compte inaccessible (accès révoqué chez Stripe). Campagne de rappel Resend aux 28 non envoyée — accord utilisateur requis.
 - Anti-fraude contre-offre : le bouton « Accepter » couvre le cas au prix affiché ; à surveiller côté UX.
 - Vérifier bandeau/centre de préférences en conditions réelles ; durée exacte de la clé `language` à confirmer.
 - Trois erreurs de typage préexistantes (OfferAdmin, OrderAdmin, SellMyHair) hors périmètre.
 - Confirmer la région Supabase pour l'annonce des transferts de données.
-- Vérifier dans quelques semaines que Google indexe les 4 URL anglaises.
+- Vérifier dans quelques semaines que Google indexe les 4 URL anglaises et les 4 URL italiennes.
