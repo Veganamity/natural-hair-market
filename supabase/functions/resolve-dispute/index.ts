@@ -47,11 +47,11 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const { transactionId, resolution } = await req.json();
-    // resolution: "refund_buyer" | "pay_seller"
-    if (!transactionId || !["refund_buyer", "pay_seller"].includes(resolution)) {
+    const { transactionId, resolution, allowWithoutReturn } = await req.json();
+    // resolution: "refund_buyer" | "pay_seller" | "request_return"
+    if (!transactionId || !["refund_buyer", "pay_seller", "request_return"].includes(resolution)) {
       return new Response(
-        JSON.stringify({ error: "transactionId and resolution ('refund_buyer'|'pay_seller') are required" }),
+        JSON.stringify({ error: "transactionId and resolution ('refund_buyer'|'pay_seller'|'request_return') are required" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -74,23 +74,57 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (resolution === "request_return") {
+      if (transaction.return_requested_at) {
+        return new Response(JSON.stringify({ error: "Le renvoi a déjà été demandé" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const nowReq = new Date().toISOString();
+      const { error: reqError } = await supabase
+        .from("transactions")
+        .update({ return_requested_at: nowReq, updated_at: nowReq })
+        .eq("id", transactionId);
+      if (reqError) throw reqError;
+      return new Response(
+        JSON.stringify({ success: true, newStatus: "disputed", stripeAction: "return_requested" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const now = new Date().toISOString();
     let newStatus: string;
     let stripeAction = "";
 
     if (resolution === "refund_buyer") {
+      // Règle métier : le remboursement exige un retour de l'article enregistré par
+      // l'acheteur, sauf confirmation explicite de l'administrateur (allowWithoutReturn)
+      const hasReturnTracking = !!transaction.return_tracking_number;
+      if (!hasReturnTracking && !allowWithoutReturn) {
+        return new Response(
+          JSON.stringify({
+            error: "RETURN_REQUIRED: l'article n'a pas été renvoyé. Demandez d'abord le renvoi à l'acheteur, ou confirmez le remboursement sans retour.",
+          }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
       // Cancel the payment intent (funds are still in requires_capture state)
       if (transaction.stripe_payment_intent_id) {
         const pi = await stripe.paymentIntents.retrieve(transaction.stripe_payment_intent_id);
         if (pi.status === "requires_capture") {
           await stripe.paymentIntents.cancel(transaction.stripe_payment_intent_id, {
-            cancellation_reason: "fraudulent",
+            cancellation_reason: "requested_by_customer",
           });
           stripeAction = "cancelled";
         } else if (pi.status === "succeeded") {
+          // reverse_transfer + refund_application_fee : récupère la part du vendeur
+          // et la commission plateforme pour ne pas supporter seul le remboursement
           await stripe.refunds.create({
             payment_intent: transaction.stripe_payment_intent_id,
-            reason: "fraudulent",
+            reason: "requested_by_customer",
+            reverse_transfer: true,
+            refund_application_fee: true,
           });
           stripeAction = "refunded";
         }

@@ -14,6 +14,10 @@ interface DisputedTransaction {
   dispute_reason: string | null;
   dispute_resolved_at: string | null;
   dispute_resolution: string | null;
+  return_requested_at: string | null;
+  return_tracking_number: string | null;
+  return_carrier: string | null;
+  return_shipped_at: string | null;
   stripe_payment_intent_id: string | null;
   buyer_id: string;
   seller_id: string;
@@ -45,6 +49,7 @@ export default function DisputeAdmin() {
       .select(`
         id, created_at, amount, seller_amount, status, delivery_status,
         dispute_opened_at, dispute_reason, dispute_resolved_at, dispute_resolution,
+        return_requested_at, return_tracking_number, return_carrier, return_shipped_at,
         stripe_payment_intent_id, buyer_id, seller_id,
         listing:listings(title)
       `)
@@ -91,9 +96,17 @@ export default function DisputeAdmin() {
     setLoading(false);
   };
 
-  const resolveDispute = async (transactionId: string, resolution: 'refund_buyer' | 'pay_seller') => {
-    const label = resolution === 'refund_buyer' ? "rembourser l'acheteur" : 'payer le vendeur';
-    if (!confirm(`Confirmer la résolution : ${label} ?`)) return;
+  const resolveDispute = async (
+    transactionId: string,
+    resolution: 'refund_buyer' | 'pay_seller' | 'request_return',
+    allowWithoutReturn = false
+  ) => {
+    const labels: Record<string, string> = {
+      refund_buyer: "rembourser l'acheteur",
+      pay_seller: 'payer le vendeur',
+      request_return: "demander le renvoi de l'article",
+    };
+    if (!confirm(`Confirmer : ${labels[resolution]} ?`)) return;
 
     setProcessingId(transactionId);
     setMessage(null);
@@ -110,19 +123,19 @@ export default function DisputeAdmin() {
             'Authorization': `Bearer ${session.access_token}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ transactionId, resolution }),
+          body: JSON.stringify({ transactionId, resolution, allowWithoutReturn }),
         }
       );
 
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Failed to resolve dispute');
 
-      setMessage({
-        type: 'success',
-        text: resolution === 'refund_buyer'
-          ? 'Litige résolu : acheteur remboursé, annonce remise en vente.'
-          : 'Litige résolu : paiement capturé et transféré au vendeur.',
-      });
+      const messages: Record<string, string> = {
+        request_return: 'Renvoi demandé : l\'acheteur peut désormais enregistrer un numéro de suivi de retour.',
+        refund_buyer: 'Litige résolu : acheteur remboursé, annonce remise en vente.',
+        pay_seller: 'Litige résolu : paiement capturé et transféré au vendeur.',
+      };
+      setMessage({ type: 'success', text: messages[resolution] });
       loadDisputes();
     } catch (error: any) {
       setMessage({ type: 'error', text: `Erreur: ${error.message}` });
@@ -249,6 +262,24 @@ export default function DisputeAdmin() {
                       </div>
                     )}
 
+                    {(tx.return_requested_at || tx.return_tracking_number) && (
+                      <div className={`rounded-lg p-3 mb-3 border ${tx.return_tracking_number ? 'bg-blue-50 border-blue-200' : 'bg-orange-50 border-orange-200'}`}>
+                        <p className="text-xs text-gray-600 font-semibold uppercase tracking-wide mb-1">Retour de l'article</p>
+                        {tx.return_requested_at && !tx.return_tracking_number && (
+                          <p className="text-sm text-orange-800 font-medium">
+                            Renvoi demandé le {formatDate(tx.return_requested_at)} — en attente du suivi de l'acheteur.
+                          </p>
+                        )}
+                        {tx.return_tracking_number && (
+                          <p className="text-sm text-blue-900 font-medium">
+                            Suivi retour : <span className="font-mono">{tx.return_tracking_number}</span>
+                            {tx.return_carrier ? ` (${tx.return_carrier})` : ''}
+                            {' — '}enregistré le {formatDate(tx.return_shipped_at)}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
                     {tx.dispute_resolution && (
                       <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                         <p className="text-xs text-green-700 font-semibold uppercase tracking-wide mb-1">Résolution</p>
@@ -262,14 +293,36 @@ export default function DisputeAdmin() {
 
                   {filter === 'open' && (
                     <div className="flex flex-col gap-2 min-w-[180px]">
-                      <button
-                        onClick={() => resolveDispute(tx.id, 'refund_buyer')}
-                        disabled={processingId === tx.id}
-                        className="px-4 py-2.5 bg-red-500 text-white rounded-lg font-semibold hover:bg-red-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
-                      >
-                        <RotateCcw className="w-4 h-4" />
-                        {processingId === tx.id ? 'En cours...' : "Rembourser l'acheteur"}
-                      </button>
+                      {!tx.return_requested_at && (
+                        <button
+                          onClick={() => resolveDispute(tx.id, 'request_return')}
+                          disabled={processingId === tx.id}
+                          className="px-4 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                        >
+                          <RotateCcw className="w-4 h-4" />
+                          {processingId === tx.id ? 'En cours...' : "Demander le renvoi"}
+                        </button>
+                      )}
+                      {!tx.return_requested_at && (
+                        <button
+                          onClick={() => resolveDispute(tx.id, 'refund_buyer', true)}
+                          disabled={processingId === tx.id}
+                          className="px-4 py-2 bg-red-500 text-white rounded-lg font-semibold hover:bg-red-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                        >
+                          <RotateCcw className="w-4 h-4" />
+                          {processingId === tx.id ? 'En cours...' : "Rembourser sans retour"}
+                        </button>
+                      )}
+                      {tx.return_requested_at && (
+                        <button
+                          onClick={() => resolveDispute(tx.id, 'refund_buyer', !tx.return_tracking_number)}
+                          disabled={processingId === tx.id}
+                          className="px-4 py-2.5 bg-red-500 text-white rounded-lg font-semibold hover:bg-red-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                        >
+                          <RotateCcw className="w-4 h-4" />
+                          {processingId === tx.id ? 'En cours...' : tx.return_tracking_number ? "Rembourser l'acheteur" : "Rembourser sans retour"}
+                        </button>
+                      )}
                       <button
                         onClick={() => resolveDispute(tx.id, 'pay_seller')}
                         disabled={processingId === tx.id}

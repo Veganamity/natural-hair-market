@@ -109,5 +109,8 @@ verify_jwt = false
 [functions.sync-stripe-statuses]
 verify_jwt = true
 
+[functions.submit-return-tracking]
+verify_jwt = true
+
 [functions.submit-salon-verification]
 verify_jwt = true

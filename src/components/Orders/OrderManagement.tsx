@@ -15,6 +15,10 @@ type Transaction = Database['public']['Tables']['transactions']['Row'] & {
   shipping_deadline_at?: string | null;
   delivery_deadline_at?: string | null;
   authorization_expires_at?: string | null;
+  return_requested_at?: string | null;
+  return_tracking_number?: string | null;
+  return_carrier?: string | null;
+  return_shipped_at?: string | null;
 };
 
 function DeadlineBanner({ transaction, isSellerView }: { transaction: Transaction; isSellerView: boolean }) {
@@ -128,6 +132,7 @@ export function OrderManagement() {
   const [disputeModal, setDisputeModal] = useState<{ transactionId: string } | null>(null);
   const [disputeReason, setDisputeReason] = useState('');
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [returnForm, setReturnForm] = useState<{ transactionId: string; tracking: string; carrier: string } | null>(null);
 
   const handleOpenDispute = async (transactionId: string, reason: string) => {
     setProcessingId(transactionId);
@@ -250,6 +255,38 @@ export function OrderManagement() {
       fetchTransactions();
     } catch (error: any) {
       console.error('Error capturing payment:', error);
+      alert(`${t('common.error')}: ${error.message}`);
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const submitReturnTracking = async (transactionId: string, trackingNumber: string, carrier: string) => {
+    setProcessingId(transactionId);
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Not authenticated');
+
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/submit-return-tracking`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ transactionId, trackingNumber, carrier }),
+        }
+      );
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Failed to save return tracking');
+
+      alert(t('orders.returnTrackingSaved'));
+      setReturnForm(null);
+      fetchTransactions();
+    } catch (error: any) {
       alert(`${t('common.error')}: ${error.message}`);
     } finally {
       setProcessingId(null);
@@ -437,6 +474,67 @@ export function OrderManagement() {
                         )}
                       </div>
                     </div>
+                  )}
+                  {transaction.status === 'disputed' && isBuyerView && transaction.return_requested_at && (
+                    transaction.return_tracking_number ? (
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
+                        <p className="text-sm text-blue-900 font-medium">
+                          {t('orders.returnTrackingSaved')}
+                        </p>
+                        <p className="text-xs text-blue-700 mt-1 font-mono">
+                          {transaction.return_tracking_number}{transaction.return_carrier ? ` · ${transaction.return_carrier}` : ''}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
+                        <p className="text-sm text-blue-900 font-medium mb-2">
+                          {t('orders.returnRequested')}
+                        </p>
+                        {returnForm?.transactionId === transaction.id ? (
+                          <div className="space-y-2">
+                            <input
+                              type="text"
+                              value={returnForm.tracking}
+                              onChange={(e) => setReturnForm({ ...returnForm, tracking: e.target.value })}
+                              placeholder={t('orders.returnTrackingPlaceholder')}
+                              maxLength={100}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            />
+                            <input
+                              type="text"
+                              value={returnForm.carrier}
+                              onChange={(e) => setReturnForm({ ...returnForm, carrier: e.target.value })}
+                              placeholder={t('orders.returnCarrierPlaceholder')}
+                              maxLength={100}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => setReturnForm(null)}
+                                className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
+                              >
+                                {t('common.cancel')}
+                              </button>
+                              <button
+                                onClick={() => submitReturnTracking(transaction.id, returnForm.tracking.trim(), returnForm.carrier.trim())}
+                                disabled={!returnForm.tracking.trim() || processingId === transaction.id}
+                                className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                {processingId === transaction.id ? t('common.loading') : t('orders.returnTrackingSave')}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setReturnForm({ transactionId: transaction.id, tracking: '', carrier: '' })}
+                            disabled={processingId === transaction.id}
+                            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {t('orders.returnTrackingButton')}
+                          </button>
+                        )}
+                      </div>
+                    )
                   )}
                   {transaction.status === 'processing' && (
                     <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mb-3">
