@@ -580,6 +580,8 @@ export const en = {
     "disputeThreadPhotoLimit": "Up to 5 photos per message (5 MB each).",
     "disputeThreadPhotoError": "Some photos could not be uploaded. Check their size (5 MB max).",
     "disputeThreadNewMessages": "New messages",
+    "transactionThreadTitle": "Buyer–seller messaging",
+    "transactionThreadDesc": "Messaging dedicated to this order: arrange delivery or raise an issue before any dispute.",
     "paymentSecured": "Payment authorized and secured — will be released upon delivery confirmation by the buyer.",
     "paymentSecuredBuyer": "Your payment is secured — it will only be charged upon delivery confirmation.",
     "confirmReception": "Confirm receipt",

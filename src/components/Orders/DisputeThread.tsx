@@ -18,14 +18,18 @@ interface DisputeMessage {
 interface DisputeThreadProps {
   transactionId: string;
   isAdmin?: boolean;
+  mode?: 'dispute' | 'transaction';
 }
 
 const MAX_PHOTOS = 5;
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
-export function DisputeThread({ transactionId, isAdmin = false }: DisputeThreadProps) {
+export function DisputeThread({ transactionId, isAdmin = false, mode = 'dispute' }: DisputeThreadProps) {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const endpoint = mode === 'dispute' ? 'dispute-messages' : 'transaction-messages';
+  const titleKey = mode === 'dispute' ? 'orders.disputeThreadTitle' : 'orders.transactionThreadTitle';
+  const descKey = mode === 'dispute' ? 'orders.disputeThreadDesc' : 'orders.transactionThreadDesc';
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<DisputeMessage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -46,7 +50,7 @@ export function DisputeThread({ transactionId, isAdmin = false }: DisputeThreadP
       if (!session) throw new Error('Not authenticated');
 
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/dispute-messages?transactionId=${encodeURIComponent(transactionId)}`,
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${endpoint}?transactionId=${encodeURIComponent(transactionId)}`,
         {
           method: 'GET',
           headers: {
@@ -112,7 +116,7 @@ export function DisputeThread({ transactionId, isAdmin = false }: DisputeThreadP
       if (!session) throw new Error('Not authenticated');
 
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/dispute-messages`,
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${endpoint}`,
         {
           method: 'POST',
           headers: {
@@ -158,18 +162,22 @@ export function DisputeThread({ transactionId, isAdmin = false }: DisputeThreadP
     <div className="mt-3">
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-2 px-4 py-2 bg-white border border-amber-300 text-amber-800 rounded-lg text-sm font-semibold hover:bg-amber-50 transition-colors"
+        className={`flex items-center gap-2 px-4 py-2 bg-white rounded-lg text-sm font-semibold transition-colors ${
+          mode === 'dispute'
+            ? 'border border-amber-300 text-amber-800 hover:bg-amber-50'
+            : 'border border-teal-300 text-teal-800 hover:bg-teal-50'
+        }`}
       >
         <MessageSquare className="w-4 h-4" />
-        {t('orders.disputeThreadTitle')}
+        {t(titleKey)}
       </button>
 
       {open && (
         <div className="mt-2 bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 bg-gray-50 border-b border-gray-200">
             <div>
-              <p className="text-sm font-bold text-gray-800">{t('orders.disputeThreadTitle')}</p>
-              <p className="text-xs text-gray-500">{t('orders.disputeThreadDesc')}</p>
+              <p className="text-sm font-bold text-gray-800">{t(titleKey)}</p>
+              <p className="text-xs text-gray-500">{t(descKey)}</p>
             </div>
             <button
               onClick={() => setOpen(false)}

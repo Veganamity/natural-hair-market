@@ -49,6 +49,9 @@ verify_jwt = true
 [functions.dispute-messages]
 verify_jwt = true
 
+[functions.transaction-messages]
+verify_jwt = true
+
 [functions.download-shipping-label]
 verify_jwt = true
 

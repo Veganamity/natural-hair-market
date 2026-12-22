@@ -580,6 +580,8 @@ export const it = {
     disputeThreadPhotoLimit: 'Massimo 5 foto per messaggio (5 MB ciascuna).',
     disputeThreadPhotoError: 'Alcune foto non sono state caricate. Verifica le dimensioni (max 5 MB).',
     disputeThreadNewMessages: 'Nuovi messaggi',
+    transactionThreadTitle: 'Messaggistica acquirente–venditore',
+    transactionThreadDesc: 'Messaggistica dedicata a questo ordine: organizza la consegna o segnala un problema prima di qualsiasi controversia.',
     paymentSecured: 'Pagamento autorizzato e sicuro — verrà sbloccato alla conferma della consegna da parte dell\'acquirente.',
     paymentSecuredBuyer: 'Il tuo pagamento è sicuro — verrà addebitato solo alla conferma della consegna.',
     confirmReception: 'Conferma la ricezione',

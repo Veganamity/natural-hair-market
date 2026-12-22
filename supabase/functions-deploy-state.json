@@ -65,6 +65,10 @@
       "hasChanged": false,
       "hash": "8af29c2d0e609fd22988c948a59b653ad6895411a539b228be26b607424a9117"
     },
+    "dispute-messages": {
+      "hasChanged": false,
+      "hash": "234701fd2f387dab90e197ff23d363807b649c68cd6b73f352082b0c6bc25874"
+    },
     "download-shipping-label": {
       "hasChanged": false,
       "hash": "32560971c87937e532e862f00a524914253eadbe7b881cf556f32bbaae1b8082"
@@ -157,9 +161,9 @@
       "hasChanged": false,
       "hash": "034e5c67121043606411ac550b01f0aa3cbad439be7e6440e87be3e438e16884"
     },
-    "dispute-messages": {
+    "transaction-messages": {
       "hasChanged": false,
-      "hash": "234701fd2f387dab90e197ff23d363807b649c68cd6b73f352082b0c6bc25874"
+      "hash": "dfbdd316ae26c308e097917c8f477a25fa66700dcfba5769e8c520dc4a2fefa8"
     }
   }
 }

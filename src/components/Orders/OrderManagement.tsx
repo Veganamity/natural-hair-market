@@ -477,6 +477,9 @@ export function OrderManagement() {
                     </div>
                   )}
                   {transaction.status === 'disputed' && <DisputeThread transactionId={transaction.id} />}
+                  {['pending', 'processing', 'completed'].includes(transaction.status) && transaction.stripe_payment_intent_id && (
+                    <DisputeThread transactionId={transaction.id} mode="transaction" />
+                  )}
                   {transaction.status === 'disputed' && isBuyerView && transaction.return_requested_at && (
                     transaction.return_tracking_number ? (
                       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
