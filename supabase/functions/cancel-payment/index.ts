@@ -104,9 +104,14 @@ Deno.serve(async (req: Request) => {
         stripeRefId = paymentIntent.id;
       } else {
         try {
+          // reverse_transfer + refund_application_fee : récupère la part du vendeur
+          // et la commission plateforme pour que le remboursement ne soit pas
+          // supporté par la seule caisse de la plateforme
           const refund = await stripe.refunds.create({
             payment_intent: transaction.stripe_payment_intent_id,
             reason: "requested_by_customer",
+            reverse_transfer: true,
+            refund_application_fee: true,
           });
           stripeAction = "refunded";
           stripeRefId = refund.id;
