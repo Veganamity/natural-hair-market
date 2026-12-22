@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { AlertOctagon, CheckCircle, RotateCcw, Clock, User, Package, AlertCircle } from 'lucide-react';
+import { DisputeThread } from '../Orders/DisputeThread';
 
 interface DisputedTransaction {
   id: string;
@@ -289,6 +290,8 @@ export default function DisputeAdmin() {
                         </p>
                       </div>
                     )}
+
+                    {filter === 'open' && <DisputeThread transactionId={tx.id} isAdmin />}
                   </div>
 
                   {filter === 'open' && (

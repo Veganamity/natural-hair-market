@@ -91,6 +91,94 @@ Deno.serve(async (req: Request) => {
 
     if (updateError) throw updateError;
 
+    // Email notifications: seller + admin
+    try {
+      const { data: sellerProfile } = await supabase
+        .from("profiles")
+        .select("email, first_name, full_name")
+        .eq("id", transaction.seller_id)
+        .maybeSingle();
+
+      const resendApiKey = Deno.env.get("RESEND_API_KEY");
+      const frontendUrl = Deno.env.get("FRONTEND_URL") || "https://naturalhairmarket.com";
+
+      if (resendApiKey) {
+        const { data: buyerProfile } = await supabase
+          .from("profiles")
+          .select("first_name, full_name")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        const buyerName = buyerProfile?.first_name || buyerProfile?.full_name || "L'acheteur";
+        const reasonText = typeof reason === "string" && reason.trim()
+          ? reason.trim().slice(0, 500)
+          : "Problème signalé par l'acheteur";
+
+        const html = `
+          <div style="font-family:Arial,sans-serif;max-width:580px;margin:0 auto;background:#fff;">
+            <div style="background:#059669;padding:28px 32px;">
+              <h1 style="color:#fff;margin:0;font-size:22px;">Natural Hair Market</h1>
+            </div>
+            <div style="padding:32px;">
+              <h2 style="color:#1f2937;margin-top:0;">Litige ouvert</h2>
+              <p style="color:#374151;line-height:1.6;">
+                ${buyerName} a ouvert un litige concernant la transaction <strong>#${transactionId.substring(0, 8)}</strong>.
+              </p>
+              <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:20px;margin:24px 0;">
+                <p style="margin:0 0 8px;font-size:14px;color:#92400e;">Motif signalé</p>
+                <p style="margin:0;font-size:15px;color:#1f2937;line-height:1.6;">${reasonText}</p>
+              </div>
+              <p style="color:#374151;line-height:1.6;">
+                Un espace d'échange est ouvert dans l'espace litige : vous pouvez y répondre, y joindre des photos
+                et suivre la décision de l'administrateur.
+              </p>
+              <div style="text-align:center;margin:32px 0;">
+                <a href="${frontendUrl}/profile" target="_blank"
+                   style="display:inline-block;background:#059669;color:#fff;font-weight:700;padding:14px 32px;border-radius:10px;text-decoration:none;font-size:16px;">
+                  Ouvrir l'espace litige
+                </a>
+              </div>
+            </div>
+            <div style="background:#f9fafb;padding:16px 32px;border-top:1px solid #e5e7eb;">
+              <p style="margin:0;font-size:12px;color:#9ca3af;text-align:center;">
+                Natural Hair Market · La marketplace de référence pour la vente de cheveux naturels
+              </p>
+            </div>
+          </div>`;
+
+        const subject = "Litige ouvert sur Natural Hair Market";
+        const recipients: string[] = [];
+        if (sellerProfile?.email) recipients.push(sellerProfile.email);
+        const { data: adminRow } = await supabase
+          .from("profiles")
+          .select("email")
+          .eq("email", "stephaniebuisson1115@gmail.com")
+          .maybeSingle();
+        if (adminRow?.email) recipients.push(adminRow.email);
+
+        for (const to of recipients) {
+          const emailRes = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${resendApiKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              from: "Natural Hair Market <noreply@naturalhairmarket.com>",
+              to: [to],
+              subject,
+              html,
+            }),
+          });
+          if (!emailRes.ok) {
+            console.error("Resend error (open-dispute):", await emailRes.text());
+          }
+        }
+      }
+    } catch (emailErr: unknown) {
+      console.error("open-dispute email error:", emailErr instanceof Error ? emailErr.message : emailErr);
+    }
+
     return new Response(
       JSON.stringify({ success: true, message: "Litige ouvert. L'administrateur va examiner votre demande." }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }

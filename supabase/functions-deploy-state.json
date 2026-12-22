@@ -107,7 +107,7 @@
     },
     "open-dispute": {
       "hasChanged": false,
-      "hash": "dc98387d8a24d525ee81b203c8f638875b73b994e38675bc76967d9115887830"
+      "hash": "82e145da0a13247ed2713afc0d0c70725523a22e6633f5fce98aac10fc93e2d7"
     },
     "reject-salon-verification": {
       "hasChanged": false,
@@ -145,6 +145,10 @@
       "hasChanged": false,
       "hash": "280c35821a67cd850770d0b51a684dab1128c0092b7d962ec197c774b11177b1"
     },
+    "submit-return-tracking": {
+      "hasChanged": false,
+      "hash": "94dbd6532995190ce867cfbfde2e195fab6a19c61313fda98bacbd3e1168c016"
+    },
     "submit-salon-verification": {
       "hasChanged": false,
       "hash": "69711bd70eded1d0307ee31e24eb66fb463ac4e319bfff7cda90b57562694922"
@@ -153,9 +157,9 @@
       "hasChanged": false,
       "hash": "034e5c67121043606411ac550b01f0aa3cbad439be7e6440e87be3e438e16884"
     },
-    "submit-return-tracking": {
+    "dispute-messages": {
       "hasChanged": false,
-      "hash": "94dbd6532995190ce867cfbfde2e195fab6a19c61313fda98bacbd3e1168c016"
+      "hash": "234701fd2f387dab90e197ff23d363807b649c68cd6b73f352082b0c6bc25874"
     }
   }
 }

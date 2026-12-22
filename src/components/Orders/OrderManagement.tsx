@@ -6,6 +6,7 @@ import { Database } from '../../lib/database.types';
 import { Package, Clock, CheckCircle, XCircle, Download, AlertTriangle, Shield, AlertOctagon } from 'lucide-react';
 import { ShippingLabelManager } from '../Shipping/ShippingLabelManager';
 import { TrackingInfo } from '../Shipping/TrackingInfo';
+import { DisputeThread } from './DisputeThread';
 import { downloadInvoicePDF } from '../../lib/invoiceGenerator';
 
 type Transaction = Database['public']['Tables']['transactions']['Row'] & {
@@ -475,6 +476,7 @@ export function OrderManagement() {
                       </div>
                     </div>
                   )}
+                  {transaction.status === 'disputed' && <DisputeThread transactionId={transaction.id} />}
                   {transaction.status === 'disputed' && isBuyerView && transaction.return_requested_at && (
                     transaction.return_tracking_number ? (
                       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
