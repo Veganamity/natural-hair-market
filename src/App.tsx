@@ -47,6 +47,7 @@ import { SellerStorePage } from './components/Seller/SellerStorePage';
 import { supabase } from './lib/supabaseClient';
 import { extractListingIdFromPath, buildListingPath } from './lib/listingSlug';
 import { useUnreadOffersCount } from './hooks/useUnreadOffers';
+import { usePendingShipmentsCount } from './hooks/usePendingShipments';
 import { Home, User, LogOut, Menu, X, Heart, Tag, Receipt, Package, ArrowLeft, ChevronDown, ShoppingCart, Search, Scissors } from 'lucide-react';
 
 
@@ -188,6 +189,7 @@ function AppContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { unreadCount } = useUnreadOffersCount();
+  const { pendingCount } = usePendingShipmentsCount();
   const { cartCount } = useCart();
   const [authMode, setAuthMode] = useState<'login' | 'signup' | 'forgot-password' | 'reset-password'>('login');
   const [currentView, setCurrentView] = useState<ViewName>(getInitialView);
@@ -732,6 +734,11 @@ function AppContent() {
                     >
                       <Package className="w-4 h-4" />
                       {t('nav.orders')}
+                      {pendingCount > 0 && (
+                        <span className="ml-auto bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
+                          {pendingCount > 9 ? '9+' : pendingCount}
+                        </span>
+                      )}
                     </button>
                     <button
                       onClick={() => { navigateToView('transactions'); setAccountMenuOpen(false); }}
@@ -857,8 +864,20 @@ function AppContent() {
                   currentView === 'orders' ? 'bg-emerald-100 text-emerald-700' : 'text-gray-600 hover:bg-gray-100'
                 }`}
               >
-                <Package className="w-5 h-5" />
+                <div className="relative">
+                  <Package className="w-5 h-5" />
+                  {pendingCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse">
+                      <span className="absolute inset-0 w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
+                    </span>
+                  )}
+                </div>
                 {t('nav.orders')}
+                {pendingCount > 0 && (
+                  <span className="ml-auto bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
+                    {pendingCount > 9 ? '9+' : pendingCount}
+                  </span>
+                )}
               </button>
               <button
                 onClick={() => { navigateToView('transactions'); setMobileMenuOpen(false); }}

@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { Database } from '../../lib/database.types';
+import { usePendingShipmentsCount } from '../../hooks/usePendingShipments';
 import { Package, Clock, CheckCircle, XCircle, Download, AlertTriangle, Shield, AlertOctagon } from 'lucide-react';
 import { ShippingLabelManager } from '../Shipping/ShippingLabelManager';
 import { TrackingInfo } from '../Shipping/TrackingInfo';
@@ -126,6 +127,7 @@ function DeadlineBanner({ transaction, isSellerView }: { transaction: Transactio
 export function OrderManagement() {
   const { user } = useAuth();
   const { t, language } = useLanguage();
+  const { pendingCount } = usePendingShipmentsCount();
   const locale = language === 'fr' ? 'fr-FR' : 'en-US';
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -399,6 +401,19 @@ export function OrderManagement() {
           <Shield className="w-4 h-4 flex-shrink-0" />
           <span>{t('orders.securityBanner')}</span>
         </div>
+
+        {pendingCount > 0 && (
+          <button
+            onClick={() => setActiveTab('pending')}
+            className="w-full flex items-center gap-3 bg-red-50 border-2 border-red-400 rounded-lg px-4 py-3 mb-4 text-left hover:bg-red-100 transition-colors"
+          >
+            <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0 animate-pulse" />
+            <span className="text-sm font-semibold text-red-800">
+              {t('orders.pendingShipmentAlert').replace('{count}', String(pendingCount))}
+            </span>
+            <Package className="w-4 h-4 text-red-500 ml-auto flex-shrink-0" />
+          </button>
+        )}
 
         <div className="flex gap-2 mb-4">
           <button

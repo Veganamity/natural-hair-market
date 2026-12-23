@@ -580,6 +580,7 @@ export const fr = {
     disputeThreadPhotoLimit: '5 photos maximum par message (5 Mo chacune).',
     disputeThreadPhotoError: 'Certaines photos n\'ont pas pu être envoyées. Vérifiez leur taille (5 Mo max).',
     disputeThreadNewMessages: 'Nouveaux messages',
+    pendingShipmentAlert: 'Action requise : {count} colis à expédier. Allez dans l\'onglet « En cours » et générez votre bon d\'expédition Mondial Relay ou Colissimo.',
     transactionThreadTitle: 'Échange acheteur–vendeur',
     transactionThreadDesc: 'Messagerie dédiée à cette commande : organisez la livraison ou signalez un souci avant tout litige.',
     returnRequested: 'L\'administrateur a demandé le renvoi de l\'article au vendeur. Enregistrez votre numéro de suivi de retour : le remboursement sera possible après envoi.',
