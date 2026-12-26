@@ -137,6 +137,9 @@ Deno.serve(async (req: Request) => {
 
     // ---- GET: retrieve messages (including signed URLs for photos) ----
     if (req.method === "GET") {
+      const url = new URL(req.url);
+      const readerLang = (url.searchParams.get("lang") || "").slice(0, 5).toLowerCase();
+
       const { data: messages, error: msgError } = await supabase
         .from("dispute_messages")
         .select("id, transaction_id, sender_id, body, photo_paths, created_at")
@@ -178,11 +181,61 @@ Deno.serve(async (req: Request) => {
         }
       }
 
+      // ---- Automatic translation of messages into the reader's language ----
+      const translations = new Map<string, { text: string; sourceLang: string | null }>();
+      const targetLang = /^(fr|en|it|es)$/.test(readerLang) ? readerLang : "";
+
+      const translateText = async (text: string, lang: string): Promise<{ text: string; sourceLang: string | null } | null> => {
+        try {
+          const res = await fetch(
+            `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(text)}`,
+          );
+          if (!res.ok) return null;
+          const data = await res.json();
+          const translated = Array.isArray(data?.[0])
+            ? data[0].map((seg: unknown[]) => (Array.isArray(seg) ? String(seg[0] ?? "") : "")).join("")
+            : "";
+          if (!translated) return null;
+          const sourceLang = typeof data?.[2] === "string" ? data[2] : null;
+          return { text: translated, sourceLang };
+        } catch (_err) {
+          return null;
+        }
+      };
+
+      if (targetLang && rows.length > 0) {
+        const messageIds = rows.map((m) => m.id);
+        const { data: cached } = await supabase
+          .from("message_translations")
+          .select("message_id, lang, text, source_lang")
+          .in("message_id", messageIds)
+          .eq("lang", targetLang);
+        for (const c of cached || []) {
+          translations.set(c.message_id, { text: c.text, sourceLang: c.source_lang });
+        }
+
+        for (const m of rows) {
+          if (!m.body || translations.has(m.id)) continue;
+          const result = await translateText(m.body, targetLang);
+          // Same language as the reader: no translation to display or cache
+          if (!result || (result.sourceLang && result.sourceLang.startsWith(targetLang))) continue;
+          translations.set(m.id, result);
+          await supabase
+            .from("message_translations")
+            .upsert(
+              { message_id: m.id, lang: targetLang, text: result.text, source_lang: result.sourceLang },
+              { onConflict: "message_id,lang" },
+            );
+        }
+      }
+
       return json(200, {
         success: true,
         messages: rows.map((m) => ({
           id: m.id,
           body: m.body,
+          translation: translations.get(m.id)?.text || null,
+          translationLang: translations.get(m.id)?.sourceLang || null,
           photos: (m as Record<string, unknown>).photos as string[],
           createdAt: m.created_at,
           senderId: m.sender_id,

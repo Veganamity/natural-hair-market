@@ -2,11 +2,13 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { MessageSquare, X, Send, ImagePlus, Loader2 } from 'lucide-react';
+import { MessageSquare, X, Send, ImagePlus, Loader2, Languages } from 'lucide-react';
 
 interface DisputeMessage {
   id: string;
   body: string;
+  translation: string | null;
+  translationLang: string | null;
   photos: string[];
   createdAt: string;
   senderId: string;
@@ -26,7 +28,7 @@ const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
 export function DisputeThread({ transactionId, isAdmin = false, mode = 'dispute' }: DisputeThreadProps) {
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const endpoint = mode === 'dispute' ? 'dispute-messages' : 'transaction-messages';
   const titleKey = mode === 'dispute' ? 'orders.disputeThreadTitle' : 'orders.transactionThreadTitle';
   const descKey = mode === 'dispute' ? 'orders.disputeThreadDesc' : 'orders.transactionThreadDesc';
@@ -50,13 +52,13 @@ export function DisputeThread({ transactionId, isAdmin = false, mode = 'dispute'
       if (!session) throw new Error('Not authenticated');
 
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${endpoint}?transactionId=${encodeURIComponent(transactionId)}`,
-        {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${session.access_token}`,
-          },
-        }
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${endpoint}?transactionId=${encodeURIComponent(transactionId)}&lang=${encodeURIComponent(language)}`,
+      {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+      }
       );
 
       const result = await response.json();
@@ -215,6 +217,14 @@ export function DisputeThread({ transactionId, isAdmin = false, mode = 'dispute'
                     {m.isOwn ? 'Vous' : m.senderName} · {formatDate(m.createdAt)}
                   </p>
                   {m.body && <p className="text-sm whitespace-pre-wrap break-words">{m.body}</p>}
+                  {m.translation && (
+                    <div className={`mt-2 pt-2 border-t text-sm whitespace-pre-wrap break-words ${
+                      m.isOwn ? 'border-teal-400/50 text-teal-50' : 'border-gray-300 text-gray-500'
+                    }`}>
+                      <Languages className="w-3.5 h-3.5 inline mr-1 -mt-0.5" />
+                      {m.translation}
+                    </div>
+                  )}
                   {m.photos.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       {m.photos.map((url, i) => (
