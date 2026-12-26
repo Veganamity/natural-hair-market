@@ -128,7 +128,10 @@ export function DisputeThread({ transactionId, isAdmin = false, mode = 'dispute'
       );
 
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Failed to send message');
+      if (!response.ok) {
+        if (result.error === 'CONTACT_BLOCKED') throw new Error(t('orders.contactBlocked'));
+        throw new Error(result.error || 'Failed to send message');
+      }
 
       setDraft('');
       setPendingPhotos([]);

@@ -579,6 +579,7 @@ export const it = {
     disputeThreadEmpty: 'Nessun messaggio. Inizia la conversazione per spiegare il tuo punto di vista.',
     disputeThreadPhotoLimit: 'Massimo 5 foto per messaggio (5 MB ciascuna).',
     disputeThreadPhotoError: 'Alcune foto non sono state caricate. Verifica le dimensioni (max 5 MB).',
+    contactBlocked: 'Per proteggere la transazione, i dati di contatto (e-mail, telefono, social network, link) non possono essere condivisi qui.',
     disputeThreadNewMessages: 'Nuovi messaggi',
     pendingShipmentAlert: 'Azione richiesta: {count} pacco(i) da spedire. Vai alla scheda « In corso » e genera la tua etichetta di spedizione Mondial Relay o Colissimo.',
     transactionThreadTitle: 'Messaggistica acquirente–venditore',

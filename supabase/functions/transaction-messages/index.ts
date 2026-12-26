@@ -7,6 +7,19 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
 };
 
+// Bloque le partage de coordonnées (contournement de la plateforme)
+function containsContactInfo(text: string): boolean {
+  if (/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(text)) return true;
+  if (/https?:\/\/|www\./i.test(text)) return true;
+  if (/whatsapp|telegram|signal|snapchat|messenger|instagram|tiktok|facebook|skype|discord/i.test(text)) return true;
+  const runs = text.match(/\d[\d\s.\-()\/]*/g) || [];
+  for (const run of runs) {
+    const digits = (run.match(/\d/g) || []).length;
+    if (digits >= 9) return true;
+  }
+  return false;
+}
+
 const ADMIN_EMAIL = "stephaniebuisson1115@gmail.com";
 
 // Statuses for which the buyer-seller messaging space stays open.
@@ -192,6 +205,10 @@ Deno.serve(async (req: Request) => {
 
       if (!cleanBody && cleanPaths.length === 0) {
         return json(400, { error: "Message vide" });
+      }
+
+      if (containsContactInfo(cleanBody)) {
+        return json(400, { error: "CONTACT_BLOCKED" });
       }
 
       for (const p of cleanPaths) {

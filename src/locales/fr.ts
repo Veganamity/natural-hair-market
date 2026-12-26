@@ -579,6 +579,7 @@ export const fr = {
     disputeThreadEmpty: 'Aucun message. Commencez la discussion pour expliquer votre point de vue.',
     disputeThreadPhotoLimit: '5 photos maximum par message (5 Mo chacune).',
     disputeThreadPhotoError: 'Certaines photos n\'ont pas pu être envoyées. Vérifiez leur taille (5 Mo max).',
+    contactBlocked: 'Pour protéger la transaction, les coordonnées (e-mail, téléphone, réseaux sociaux, liens) ne peuvent pas être échangées ici.',
     disputeThreadNewMessages: 'Nouveaux messages',
     pendingShipmentAlert: 'Action requise : {count} colis à expédier. Allez dans l\'onglet « En cours » et générez votre bon d\'expédition Mondial Relay ou Colissimo.',
     transactionThreadTitle: 'Échange acheteur–vendeur',

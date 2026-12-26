@@ -579,6 +579,7 @@ export const en = {
     "disputeThreadEmpty": "No messages yet. Start the conversation to explain your point of view.",
     "disputeThreadPhotoLimit": "Up to 5 photos per message (5 MB each).",
     "disputeThreadPhotoError": "Some photos could not be uploaded. Check their size (5 MB max).",
+    "contactBlocked": "To protect the transaction, contact details (email, phone, social media, links) cannot be shared here.",
     "disputeThreadNewMessages": "New messages",
     "pendingShipmentAlert": "Action required: {count} parcel(s) to ship. Go to the “In progress” tab and generate your Mondial Relay or Colissimo shipping label.",
     "transactionThreadTitle": "Buyer–seller messaging",

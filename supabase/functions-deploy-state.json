@@ -67,7 +67,7 @@
     },
     "dispute-messages": {
       "hasChanged": false,
-      "hash": "234701fd2f387dab90e197ff23d363807b649c68cd6b73f352082b0c6bc25874"
+      "hash": "c9f006afbb998c8e8e480646e79312614ad3b018e9398ade1427964823a6218b"
     },
     "download-shipping-label": {
       "hasChanged": false,
@@ -104,6 +104,10 @@
     "notify-incomplete-sellers": {
       "hasChanged": false,
       "hash": "7d53a19cc3863c999aa0dc81b7191210803ae322a244286f8d4e5563ddc3a362"
+    },
+    "notify-seller-new-order": {
+      "hasChanged": false,
+      "hash": "edd605ab00df07908e60fc04b7a83b232492b5e8847ddc50e58ad67daa6c488d"
     },
     "notify-seller-offer": {
       "hasChanged": false,
@@ -163,11 +167,7 @@
     },
     "transaction-messages": {
       "hasChanged": false,
-      "hash": "dfbdd316ae26c308e097917c8f477a25fa66700dcfba5769e8c520dc4a2fefa8"
-    },
-    "notify-seller-new-order": {
-      "hasChanged": false,
-      "hash": "edd605ab00df07908e60fc04b7a83b232492b5e8847ddc50e58ad67daa6c488d"
+      "hash": "6d35c2cc74d6dae53359c09a3cd61ed49ce7dc7ba3852d3c68f038e909f4b02d"
     }
   }
 }
