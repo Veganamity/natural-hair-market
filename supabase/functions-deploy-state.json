@@ -47,7 +47,7 @@
     },
     "create-payment-intent": {
       "hasChanged": false,
-      "hash": "98d855edfa3dec42309f7108e078669066e99b470e3b9221b98c87ed20893f25"
+      "hash": "54ace892eb6c44ae9eda459cdbe36f10d41a398a03c2d5ff450c33e40141d5b6"
     },
     "create-shipping-label": {
       "hasChanged": false,
@@ -164,6 +164,10 @@
     "transaction-messages": {
       "hasChanged": false,
       "hash": "dfbdd316ae26c308e097917c8f477a25fa66700dcfba5769e8c520dc4a2fefa8"
+    },
+    "notify-seller-new-order": {
+      "hasChanged": false,
+      "hash": "edd605ab00df07908e60fc04b7a83b232492b5e8847ddc50e58ad67daa6c488d"
     }
   }
 }

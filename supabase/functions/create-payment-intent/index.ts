@@ -236,6 +236,22 @@ Deno.serve(async (req: Request) => {
       throw new Error(`Failed to create transaction record: ${transactionError.message}`);
     }
 
+    // Notification vendeur « préparez le colis » : les fonds sont autorisés sur Stripe,
+    // le vendeur doit préparer l'envoi. Jamais bloquant.
+    try {
+      const functionsUrl = `${supabaseUrl}/functions/v1/notify-seller-new-order`;
+      await fetch(functionsUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+        },
+        body: JSON.stringify({ payment_intent_id: paymentIntent.id }),
+      });
+    } catch (notifyError) {
+      console.error("notify-seller-new-order call failed:", notifyError);
+    }
+
     return new Response(
       JSON.stringify({
         clientSecret: paymentIntent.client_secret,
